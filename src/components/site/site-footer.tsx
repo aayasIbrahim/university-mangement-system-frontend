@@ -37,7 +37,8 @@ const columns = [
   {
     title: "Resources",
     links: [
-      { label: "Student Portal", href: "#apply" },
+      { label: "Student Portal", href: "/student-portal" },
+      { label: "Admin Portal", href: "/admin/login" },
       { label: "Library", href: "#academics" },
       { label: "IT Support", href: "#contact" },
       { label: "Career Services", href: "#about" },
