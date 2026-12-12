@@ -1,6 +1,15 @@
 "use client";
 
-import { ArrowRight, Mail, Menu, Phone, UserRound, X } from "lucide-react";
+import {
+  ArrowRight,
+  Mail,
+  Menu,
+  Phone,
+  ShieldCheck,
+  UserRound,
+  X,
+} from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -74,6 +83,13 @@ export function SiteHeader() {
             <ArrowRight className="size-3" aria-hidden="true" />
           </a>
           <div className="flex items-center gap-6 text-primary-foreground/80">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-primary-foreground"
+            >
+              <ShieldCheck className="size-3" aria-hidden="true" />
+              Admin Portal
+            </Link>
             <a
               href="tel:+15550123456"
               className="inline-flex items-center gap-1.5 transition-colors hover:text-primary-foreground"
@@ -104,7 +120,7 @@ export function SiteHeader() {
               <a
                 key={item.href}
                 href={item.href}
-                className="relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform hover:text-foreground hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                className="relative whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform hover:text-foreground hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
               >
                 {item.label}
               </a>
@@ -113,8 +129,8 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2">
             <a
-              href="#apply"
-              className="hidden items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex"
+              href="/student-portal"
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex"
             >
               <UserRound className="size-4" aria-hidden="true" />
               Student Portal
@@ -191,9 +207,8 @@ export function SiteHeader() {
                     Start your application
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => goToSection("apply")}
+                  <a
+                    href="/student-portal"
                     className={cn(
                       buttonVariants({ variant: "outline" }),
                       "h-11 gap-2 rounded-lg border-border px-5 text-sm font-semibold",
@@ -201,7 +216,18 @@ export function SiteHeader() {
                   >
                     <UserRound className="size-4" aria-hidden="true" />
                     Student Portal
-                  </button>
+                  </a>
+                  <Link
+                    href="/admin/login"
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "h-11 gap-2 rounded-lg border-border px-5 text-sm font-semibold",
+                    )}
+                  >
+                    <ShieldCheck className="size-4" aria-hidden="true" />
+                    Admin Portal
+                  </Link>
                 </div>
 
                 <div className="mt-5 space-y-2.5 border-t border-border/70 pt-5 text-sm text-muted-foreground">
