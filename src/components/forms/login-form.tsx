@@ -54,6 +54,7 @@ export function LoginForm() {
           router.push("/student-portal");
         },
         onError: (error) => {
+          console.error("Login error:", error);
           setFormError(
             getApiErrorMessage(
               error,
