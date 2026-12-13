@@ -16,6 +16,7 @@ import { useState } from "react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { z } from "zod";
 import { useForgotPassword, useResetPassword } from "@/hooks";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   ForgotPasswordZodSchema,
   ResetPasswordZodSchema,
@@ -40,20 +41,6 @@ const resetFormSchema = ResetPasswordZodSchema.omit({ email: true })
     message: "Passwords do not match",
     path: ["confirmPassword"],
   });
-
-function getApiErrorMessage(error: unknown, fallback: string) {
-  if (typeof error === "object" && error !== null) {
-    if ("data" in error && typeof error.data === "object" && error.data) {
-      if ("message" in error.data && typeof error.data.message === "string") {
-        return error.data.message;
-      }
-    }
-    if ("message" in error && typeof error.message === "string") {
-      return error.message;
-    }
-  }
-  return fallback;
-}
 
 export function ForgotPasswordForm() {
   const router = useRouter();

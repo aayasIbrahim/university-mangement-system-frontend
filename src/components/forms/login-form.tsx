@@ -2,6 +2,7 @@
 
 import { useForm } from "@tanstack/react-form";
 import {
+  AlertCircle,
   ArrowRight,
   Eye,
   EyeOff,
@@ -13,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useLogin } from "@/hooks";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { LoginZodSchema } from "@/validations";
 import GoogleLoginComponent from "../modules/google-login";
 import { Button } from "../ui/button";
@@ -30,6 +32,7 @@ import { toast } from "../ui/toast";
 export function LoginForm() {
   const router = useRouter();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const { mutate: login, isPending } = useLogin();
   const form = useForm({
     defaultValues: {
@@ -40,6 +43,7 @@ export function LoginForm() {
       onSubmit: LoginZodSchema,
     },
     onSubmit: ({ value }) => {
+      setFormError(null);
       login(value, {
         onSuccess: () => {
           toast.add({
@@ -50,11 +54,12 @@ export function LoginForm() {
           router.push("/student-portal");
         },
         onError: (error) => {
-          toast.add({
-            title: "Unable to sign in",
-            description: error.message || "Please check your details and try again.",
-            type: "error",
-          });
+          setFormError(
+            getApiErrorMessage(
+              error,
+              "Unable to sign in. Please check your details and try again.",
+            ),
+          );
         },
       });
     },
@@ -73,6 +78,19 @@ export function LoginForm() {
           Sign in to continue to your university account.
         </p>
       </div>
+
+      {formError && (
+        <div
+          role="alert"
+          className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          <AlertCircle
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0"
+          />
+          <p>{formError}</p>
+        </div>
+      )}
 
       <form
         noValidate
@@ -108,9 +126,10 @@ export function LoginForm() {
                       aria-invalid={isInvalid}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(event) =>
-                        field.handleChange(event.target.value)
-                      }
+                      onChange={(event) => {
+                        setFormError(null);
+                        field.handleChange(event.target.value);
+                      }}
                       className="h-12 rounded-xl border-[#dce5df] bg-white pl-10 pr-3.5 shadow-sm shadow-[#153b2f]/[0.03] placeholder:text-[#a0ada6] focus-visible:border-[#38836d] focus-visible:ring-[#38836d]/15"
                     />
                   </div>
@@ -156,9 +175,10 @@ export function LoginForm() {
                       aria-invalid={isInvalid}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(event) =>
-                        field.handleChange(event.target.value)
-                      }
+                      onChange={(event) => {
+                        setFormError(null);
+                        field.handleChange(event.target.value);
+                      }}
                       className="h-12 rounded-xl border-[#dce5df] bg-white pl-10 pr-12 shadow-sm shadow-[#153b2f]/[0.03] placeholder:text-[#a0ada6] focus-visible:border-[#38836d] focus-visible:ring-[#38836d]/15"
                     />
                     <button
