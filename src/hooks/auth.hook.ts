@@ -1,6 +1,8 @@
 import {
+  forgotPassword,
   getMe,
   googleOAuth,
+  resetPassword,
   userLogin,
   userLogout,
   userRegistration,
@@ -21,6 +23,16 @@ export function useRegistration() {
 export function useVerifyAccount() {
   return useMutation({
     mutationFn: verifyAccount,
+  });
+}
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: forgotPassword,
+  });
+}
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: resetPassword,
   });
 }
 

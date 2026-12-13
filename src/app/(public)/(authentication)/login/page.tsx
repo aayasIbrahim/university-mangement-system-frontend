@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/forms/login-form";
 
 export const metadata: Metadata = {
-  title: "Administrator sign in",
+  title: "Student sign in",
   description:
-    "Sign in to the Crestmont University administrator console with your staff account.",
+    "Sign in to your Crestmont University account.",
 };
 
-export default function AdminLoginPage() {
+export default function LoginPage() {
   return (
-    <AuthShell portalRole="admin">
-      <LoginForm portalRole="admin" />
-    </AuthShell>
+    <main className="flex min-h-screen items-center justify-center bg-[#f4f8f5] px-4 py-10">
+      <LoginForm />
+    </main>
   );
 }
