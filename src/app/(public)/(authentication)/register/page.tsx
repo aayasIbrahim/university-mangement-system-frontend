@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/forms/register-form";
 
 export const metadata: Metadata = {
-  title: "Create an administrator account",
+  title: "Create a student account",
   description:
-    "Register a Crestmont University staff account with your invitation code.",
+    "Create a Crestmont University student account.",
 };
 
-export default function AdminRegisterPage() {
+export default function RegisterPage() {
   return (
-    <AuthShell portalRole="admin">
-      <RegisterForm portalRole="admin" />
-    </AuthShell>
+    <main className="flex min-h-screen items-center justify-center bg-[#f4f8f5] px-4 py-10">
+      <RegisterForm />
+    </main>
   );
 }

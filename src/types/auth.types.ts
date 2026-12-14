@@ -57,3 +57,5 @@ export interface IResetPasswordPayload {
 export type LoginPayload = ILoginUserPayload;
 export type RegistrationPayload = IRegisterStudentPayload;
 export type VerifyAccountPayload = IVerifyEmailPayload;
+export type ForgotPasswordPayload = IForgotPasswordPayload;
+export type ResetPasswordPayload = IResetPasswordPayload;

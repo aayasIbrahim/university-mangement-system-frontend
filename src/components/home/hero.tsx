@@ -52,7 +52,7 @@ export function Hero() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
-              href="#apply"
+              href="/apply"
               className={cn(
                 buttonVariants(),
                 "h-12 gap-2 rounded-lg px-6 text-sm font-semibold shadow-sm shadow-primary/20 transition-transform hover:-translate-y-0.5",

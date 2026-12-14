@@ -1,6 +1,12 @@
 /** biome-ignore-all lint/style/useImportType: <explanation> */
 import apiClient from "@/lib/apiClient";
-import { LoginPayload, RegistrationPayload, VerifyAccountPayload } from "@/types";
+import {
+  ForgotPasswordPayload,
+  LoginPayload,
+  RegistrationPayload,
+  ResetPasswordPayload,
+  VerifyAccountPayload,
+} from "@/types";
 
 
 export function userLogin(payload: LoginPayload) {
@@ -12,6 +18,12 @@ export function userRegistration(payload: RegistrationPayload) {
 }
 export function verifyAccount(payload: VerifyAccountPayload) {
   return apiClient("/auth/verify-email", { method: "POST", body: payload });
+}
+export function forgotPassword(payload: ForgotPasswordPayload) {
+  return apiClient("/auth/forgot-password", { method: "POST", body: payload });
+}
+export function resetPassword(payload: ResetPasswordPayload) {
+  return apiClient("/auth/reset-password", { method: "POST", body: payload });
 }
 export function userLogout() {
   return apiClient("/auth/logout", { method: "POST" });

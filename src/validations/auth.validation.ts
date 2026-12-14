@@ -102,7 +102,22 @@ export const GoogleLoginZodSchema = z.object({
     .trim()
     .min(1, "Google ID token is required"),
 });
-
+export const registrationSchema = StudentRegistrationZodSchema.extend({
+  middleName: z
+    .string()
+    .trim()
+    .max(100, "Middle name cannot exceed 100 characters")
+    .or(z.literal("")),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9\s-]{8,20}$/, "Phone number is invalid")
+    .or(z.literal("")),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
+}).refine((value) => value.password === value.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
+});
 export const UserValidation = {
   StudentRegistrationZodSchema,
   StudentEmailVerifyZodSchema,

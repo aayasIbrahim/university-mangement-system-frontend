@@ -25,7 +25,7 @@ const steps = [
     description:
       "Our application takes about 30 minutes. Submit transcripts, a short essay, and one recommendation.",
     linkLabel: "Start your application",
-    href: "#apply",
+    href: "/apply",
   },
   {
     number: "03",
@@ -55,7 +55,7 @@ export function Admissions() {
             description="We review every application holistically—your story, your curiosity, and what you'll bring to the community matter as much as your grades."
           />
           <a
-            href="#apply"
+            href="/apply"
             className="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
           >
             Apply now
