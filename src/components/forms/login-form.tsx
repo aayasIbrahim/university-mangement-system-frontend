@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   ArrowRight,
@@ -13,8 +14,10 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { getMe } from "@/api";
 import { useLogin } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { dashboardPathByRole } from "@/routes";
 import { LoginZodSchema } from "@/validations";
 import GoogleLoginComponent from "../modules/google-login";
 import { Button } from "../ui/button";
@@ -31,9 +34,10 @@ import { toast } from "../ui/toast";
 
 export function LoginForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const { mutate: login, isPending } = useLogin();
+  const { mutateAsync: login, isPending } = useLogin();
   const form = useForm({
     defaultValues: {
       email: "",
@@ -42,27 +46,34 @@ export function LoginForm() {
     validators: {
       onSubmit: LoginZodSchema,
     },
-    onSubmit: ({ value }) => {
+    onSubmit: async ({ value }) => {
       setFormError(null);
-      login(value, {
-        onSuccess: () => {
-          toast.add({
-            title: "Login successful",
-            description: "Welcome back.",
-            type: "success",
-          });
-          router.push("/student");
-        },
-        onError: (error) => {
-          console.error("Login error:", error);
-          setFormError(
-            getApiErrorMessage(
-              error,
-              "Unable to sign in. Please check your details and try again.",
-            ),
-          );
-        },
-      });
+      try {
+        await login(value);
+        const response = await getMe();
+        const dashboardPath = dashboardPathByRole[response.data.role];
+
+        if (!dashboardPath) {
+          setFormError("Your account role does not have a dashboard.");
+          return;
+        }
+
+        queryClient.setQueryData(["user"], response);
+        toast.add({
+          title: "Login successful",
+          description: "Welcome back.",
+          type: "success",
+        });
+        router.replace(dashboardPath);
+      } catch (error) {
+        console.error("Login error:", error);
+        setFormError(
+          getApiErrorMessage(
+            error,
+            "Unable to sign in. Please check your details and try again.",
+          ),
+        );
+      }
     },
   });
 

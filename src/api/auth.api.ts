@@ -1,13 +1,13 @@
-/** biome-ignore-all lint/style/useImportType: <explanation> */
 import apiClient from "@/lib/apiClient";
-import {
+import type {
+  ApiResponse,
   ForgotPasswordPayload,
   LoginPayload,
   RegistrationPayload,
   ResetPasswordPayload,
+  User,
   VerifyAccountPayload,
 } from "@/types";
-
 
 export function userLogin(payload: LoginPayload) {
   return apiClient("/auth/login", { method: "POST", body: payload });
@@ -29,7 +29,7 @@ export function userLogout() {
   return apiClient("/auth/logout", { method: "POST" });
 }
 export function getMe() {
-  return apiClient("/auth/me");
+  return apiClient<ApiResponse<User>>("/auth/me");
 }
 export function googleOAuth(payload: { idToken: string }) {
   return apiClient("/auth/google", { method: "POST", body: payload });
