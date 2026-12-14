@@ -56,7 +56,7 @@ export function Cta() {
 
             <div className="flex flex-col gap-3">
               <a
-                href="#admissions"
+                href="/apply"
                 className={cn(
                   buttonVariants(),
                   "h-12 gap-2 rounded-lg bg-primary-foreground px-6 text-sm font-semibold text-primary hover:bg-primary-foreground/90",

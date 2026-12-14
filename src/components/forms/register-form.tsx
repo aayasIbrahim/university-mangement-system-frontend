@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useRegistration } from "@/hooks";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { registrationSchema } from "@/validations";
 import { Button } from "../ui/button";
 import {
@@ -21,12 +22,12 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldSeparator,
 } from "../ui/field";
 import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
 import { toast } from "../ui/toast";
-
-
+import GoogleLoginComponent from "../modules/google-login";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -56,16 +57,18 @@ export function RegisterForm() {
           phone: registration.phone || undefined,
         });
         toast.add({
-          title: "Account created",
-          description: "You can now sign in with your new account.",
+          title: "Verification code sent",
+          description: "Check your email for the six-digit verification code.",
           type: "success",
         });
-        router.push("/login");
+        router.push(
+          `/verify-email?email=${encodeURIComponent(registration.email)}`,
+        );
       } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again.";
+        const message = getApiErrorMessage(
+          error,
+          "Unable to start registration. Please try again.",
+        );
         setFormError(message);
         toast.add({
           title: "Unable to create account",
@@ -396,6 +399,12 @@ export function RegisterForm() {
           </Button>
         </FieldGroup>
       </form>
+      <FieldSeparator className="my-4 text-xs">
+        or continue with
+      </FieldSeparator>
+      <div className="flex justify-center [&>div]:max-w-full">
+        <GoogleLoginComponent />
+      </div>
 
       <p className="mt-7 text-center text-sm text-[#708078]">
         Already have an account?{" "}
