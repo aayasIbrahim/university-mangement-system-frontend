@@ -7,3 +7,4 @@ export * from "./sidebar.types";
 export * from "./department.types";
 export * from "./program.types";
 export * from "./semester.types";
+export * from "./section.types";
