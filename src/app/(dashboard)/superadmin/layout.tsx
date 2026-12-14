@@ -1,6 +1,8 @@
+import RoleGuard from "@/components/auth/role-guard";
+import DashboardShell from "@/components/dashboard/dashboard-shell";
+import { Role } from "@/types";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AdminGuard } from "@/components/auth/admin-guard";
 
 export const metadata: Metadata = {
   title: "Super Admin console",
@@ -14,12 +16,8 @@ export default function SuperAdminLayout({
   children: ReactNode;
 }) {
   return (
-    <AdminGuard
-      allowedRoles={["superadmin"]}
-      loginPath="/superadmin/login"
-      fallbackPath="/admin"
-    >
-      {children}
-    </AdminGuard>
+    <RoleGuard roles={[Role.SUPER_ADMIN]}>
+      <DashboardShell role={Role.SUPER_ADMIN}>{children}</DashboardShell>
+    </RoleGuard>
   );
 }

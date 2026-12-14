@@ -51,7 +51,7 @@ export function LoginForm() {
             description: "Welcome back.",
             type: "success",
           });
-          router.push("/student-portal");
+          router.push("/student");
         },
         onError: (error) => {
           console.error("Login error:", error);

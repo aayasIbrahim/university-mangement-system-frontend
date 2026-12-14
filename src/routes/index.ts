@@ -1,0 +1,6 @@
+export * from "./admin.routes"
+export * from "./student.routes"
+export * from "./department-admin.routes"
+export * from "./finance_admin.routes"
+export * from "./registrar.routes"
+export * from "./instructor.routes"
