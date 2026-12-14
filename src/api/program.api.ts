@@ -1,5 +1,5 @@
 import apiClient from "@/lib/apiClient";
-import type { ApiResponse } from "@/types/api.type";
+import type { ApiResponse } from "@/types/api.types";
 
 export interface Program {
   id: string;
