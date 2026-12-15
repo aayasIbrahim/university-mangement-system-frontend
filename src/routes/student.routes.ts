@@ -1,6 +1,7 @@
 import {
   BookOpen,
   CalendarCheck,
+  CalendarDays,
   ClipboardList,
   CreditCard,
   FileText,
@@ -17,6 +18,7 @@ export const studentRoutes = [
     items: [
       { title: "Overview", url: prefix, icon: LayoutDashboard },
       { title: "Courses", url: `${prefix}/courses`, icon: BookOpen },
+      { title: "Semesters", url: `${prefix}/semesters`, icon: CalendarDays },
       {
         title: "My Enrollments",
         url: `${prefix}/enrollments`,
