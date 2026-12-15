@@ -1,0 +1,62 @@
+import {
+  getAdminAuditLogs,
+  getAdminDashboardStats,
+  getAdminUsers,
+  updateAdminUserRole,
+} from "@/api";
+import type {
+  ListAuditLogsQuery,
+  ListUsersQuery,
+  UpdateUserRolePayload,
+} from "@/validations";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
+export const adminUsersQueryKey = ["admin", "users"] as const;
+export const adminDashboardStatsQueryKey = ["admin", "dashboard-stats"] as const;
+export const adminAuditLogsQueryKey = ["admin", "audit-logs"] as const;
+
+export function useGetAdminUsers(query?: ListUsersQuery) {
+  return useQuery({
+    queryKey: [...adminUsersQueryKey, query ?? {}] as const,
+    queryFn: () => getAdminUsers(query),
+  });
+}
+
+export function useUpdateAdminUserRole() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      userId,
+      payload,
+    }: {
+      userId: string;
+      payload: UpdateUserRolePayload;
+    }) => updateAdminUserRole(userId, payload),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: adminUsersQueryKey }),
+        queryClient.invalidateQueries({
+          queryKey: adminDashboardStatsQueryKey,
+        }),
+      ]),
+  });
+}
+
+export function useGetAdminDashboardStats() {
+  return useQuery({
+    queryKey: adminDashboardStatsQueryKey,
+    queryFn: getAdminDashboardStats,
+  });
+}
+
+export function useGetAdminAuditLogs(query?: ListAuditLogsQuery) {
+  return useQuery({
+    queryKey: [...adminAuditLogsQueryKey, query ?? {}] as const,
+    queryFn: () => getAdminAuditLogs(query),
+  });
+}

@@ -1,6 +1,9 @@
 export * from "./auth.types";
+export * from "./attendance.types";
 export * from "./batch.types";
 export * from "./course.types";
+export * from "./courseEnrollment.types";
+export * from "./exam.types";
 export * from "./user.types";
 export * from "./api.types";
 export * from "./sidebar.types";
@@ -8,3 +11,7 @@ export * from "./department.types";
 export * from "./program.types";
 export * from "./semester.types";
 export * from "./section.types";
+export * from "./transcript.types";
+export * from "./academicReport.types";
+export * from "./payment.types";
+export * from "./admin.types";
