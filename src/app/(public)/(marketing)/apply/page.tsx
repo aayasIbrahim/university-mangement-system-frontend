@@ -1,4 +1,4 @@
-import StudentApplyForm from "@/components/forms/student-apply-form";
+import StudentApplyForm from "@/components/forms/auth/student-apply-form";
 import { Container } from "@/components/site/container";
 
 export default function ApplyPage() {

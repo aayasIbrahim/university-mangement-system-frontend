@@ -15,17 +15,17 @@ import {
   StudentApplicationEmailVerifyZodSchema,
   StudentEmailVerifyZodSchema,
 } from "@/validations";
-import { Button } from "../ui/button";
+import { Button } from "../../ui/button";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "../ui/field";
-import { Input } from "../ui/input";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "../ui/input-otp";
-import { Spinner } from "../ui/spinner";
-import { toast } from "../ui/toast";
+} from "../../ui/field";
+import { Input } from "../../ui/input";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "../../ui/input-otp";
+import { Spinner } from "../../ui/spinner";
+import { toast } from "../../ui/toast";
 
 type VerifyEmailFormMode = "account" | "student-application";
 
