@@ -19,18 +19,18 @@ import { useLogin } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { dashboardPathByRole } from "@/routes";
 import { LoginZodSchema } from "@/validations";
-import GoogleLoginComponent from "../modules/google-login";
-import { Button } from "../ui/button";
+import GoogleLoginComponent from "../../modules/google-login";
+import { Button } from "../../ui/button";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "../ui/field";
-import { Input } from "../ui/input";
-import { Spinner } from "../ui/spinner";
-import { toast } from "../ui/toast";
+} from "../../ui/field";
+import { Input } from "../../ui/input";
+import { Spinner } from "../../ui/spinner";
+import { toast } from "../../ui/toast";
 
 export function LoginForm() {
   const router = useRouter();
@@ -96,10 +96,7 @@ export function LoginForm() {
           role="alert"
           className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
-          <AlertCircle
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0"
-          />
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <p>{formError}</p>
         </div>
       )}
@@ -145,9 +142,7 @@ export function LoginForm() {
                       className="h-12 rounded-xl border-[#dce5df] bg-white pl-10 pr-3.5 shadow-sm shadow-[#153b2f]/[0.03] placeholder:text-[#a0ada6] focus-visible:border-[#38836d] focus-visible:ring-[#38836d]/15"
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -211,9 +206,7 @@ export function LoginForm() {
                       )}
                     </button>
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -232,9 +225,7 @@ export function LoginForm() {
             ) : (
               "Sign in"
             )}
-            {!isPending && (
-              <ArrowRight aria-hidden="true" className="size-4" />
-            )}
+            {!isPending && <ArrowRight aria-hidden="true" className="size-4" />}
           </Button>
         </FieldGroup>
 

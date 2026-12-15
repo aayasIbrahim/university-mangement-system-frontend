@@ -1,5 +1,5 @@
+import { ForgotPasswordForm } from "@/components/forms/auth/forgot-password-form";
 import type { Metadata } from "next";
-import { ForgotPasswordForm } from "@/components/forms/forgot-password-form";
 
 export const metadata: Metadata = {
   title: "Reset your password",

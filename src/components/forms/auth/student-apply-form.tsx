@@ -8,29 +8,25 @@ import {
   useGetAllPrograms,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
-import { VerifyEmailForm } from "@/components/forms/verify-email-form";
+
 import {
   MAX_ADDITIONAL_FILES,
   StudentApplicationFormZodSchema,
   type StudentApplicationFormValues,
 } from "@/validations";
-import { Button } from "../ui/button";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "../ui/field";
-import { Input } from "../ui/input";
+import { Button } from "../../ui/button";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../../ui/field";
+import { Input } from "../../ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
-import { Spinner } from "../ui/spinner";
-import { toast } from "../ui/toast";
+} from "../../ui/select";
+import { Spinner } from "../../ui/spinner";
+import { toast } from "../../ui/toast";
+import { VerifyEmailForm } from "./verify-email-form";
 
 const applicationDefaultValues: StudentApplicationFormValues = {
   user: {
@@ -129,7 +125,8 @@ export default function StudentApplyForm() {
           Student application
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#708078]">
-          Complete your details and verify your email to submit your application.
+          Complete your details and verify your email to submit your
+          application.
         </p>
       </div>
 
@@ -526,9 +523,7 @@ export default function StudentApplyForm() {
                       aria-invalid={isInvalid}
                       onBlur={field.handleBlur}
                       onChange={(event) =>
-                        field.handleChange(
-                          Array.from(event.target.files ?? []),
-                        )
+                        field.handleChange(Array.from(event.target.files ?? []))
                       }
                       className="h-auto min-h-11 rounded-xl border-[#dce5df] bg-white px-3.5 py-2"
                     />

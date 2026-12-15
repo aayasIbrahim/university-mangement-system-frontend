@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { LoginForm } from "@/components/forms/login-form";
+import { LoginForm } from "@/components/forms/auth/login-form";
 
 export const metadata: Metadata = {
   title: "Student sign in",
-  description:
-    "Sign in to your Crestmont University account.",
+  description: "Sign in to your Crestmont University account.",
 };
 
 export default function LoginPage() {

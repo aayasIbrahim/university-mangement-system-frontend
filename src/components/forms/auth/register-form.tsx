@@ -16,18 +16,18 @@ import { useState } from "react";
 import { useRegistration } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { registrationSchema } from "@/validations";
-import { Button } from "../ui/button";
+import { Button } from "../../ui/button";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "../ui/field";
-import { Input } from "../ui/input";
-import { Spinner } from "../ui/spinner";
-import { toast } from "../ui/toast";
-import GoogleLoginComponent from "../modules/google-login";
+} from "../../ui/field";
+import { Input } from "../../ui/input";
+import { Spinner } from "../../ui/spinner";
+import { toast } from "../../ui/toast";
+import GoogleLoginComponent from "../../modules/google-login";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -188,7 +188,10 @@ export function RegisterForm() {
                     className="text-[13px] font-semibold text-[#263b35]"
                     htmlFor={field.name}
                   >
-                    Middle name <span className="font-normal text-[#8b9992]">(optional)</span>
+                    Middle name{" "}
+                    <span className="font-normal text-[#8b9992]">
+                      (optional)
+                    </span>
                   </FieldLabel>
                   <Input
                     id={field.name}
@@ -201,9 +204,7 @@ export function RegisterForm() {
                     onChange={(event) => field.handleChange(event.target.value)}
                     className="h-11 rounded-xl border-[#dce5df] bg-white px-3.5 placeholder:text-[#a0ada6] focus-visible:border-[#38836d] focus-visible:ring-[#38836d]/15"
                   />
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -241,9 +242,7 @@ export function RegisterForm() {
                       className="h-11 rounded-xl border-[#dce5df] bg-white pl-10 pr-3.5 placeholder:text-[#a0ada6] focus-visible:border-[#38836d] focus-visible:ring-[#38836d]/15"
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -259,7 +258,10 @@ export function RegisterForm() {
                     className="text-[13px] font-semibold text-[#263b35]"
                     htmlFor={field.name}
                   >
-                    Phone number <span className="font-normal text-[#8b9992]">(optional)</span>
+                    Phone number{" "}
+                    <span className="font-normal text-[#8b9992]">
+                      (optional)
+                    </span>
                   </FieldLabel>
                   <div className="relative">
                     <Phone
@@ -281,9 +283,7 @@ export function RegisterForm() {
                       className="h-11 rounded-xl border-[#dce5df] bg-white pl-10 pr-3.5 placeholder:text-[#a0ada6] focus-visible:border-[#38836d] focus-visible:ring-[#38836d]/15"
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -338,9 +338,7 @@ export function RegisterForm() {
                       )}
                     </button>
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -367,14 +365,10 @@ export function RegisterForm() {
                     aria-invalid={isInvalid}
                     value={field.state.value}
                     onBlur={field.handleBlur}
-                    onChange={(event) =>
-                      field.handleChange(event.target.value)
-                    }
+                    onChange={(event) => field.handleChange(event.target.value)}
                     className="h-11 rounded-xl border-[#dce5df] bg-white px-3.5 placeholder:text-[#a0ada6] focus-visible:border-[#38836d] focus-visible:ring-[#38836d]/15"
                   />
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -393,15 +387,11 @@ export function RegisterForm() {
             ) : (
               "Create account"
             )}
-            {!isPending && (
-              <ArrowRight aria-hidden="true" className="size-4" />
-            )}
+            {!isPending && <ArrowRight aria-hidden="true" className="size-4" />}
           </Button>
         </FieldGroup>
       </form>
-      <FieldSeparator className="my-4 text-xs">
-        or continue with
-      </FieldSeparator>
+      <FieldSeparator className="my-4 text-xs">or continue with</FieldSeparator>
       <div className="flex justify-center [&>div]:max-w-full">
         <GoogleLoginComponent />
       </div>

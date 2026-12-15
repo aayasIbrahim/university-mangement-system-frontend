@@ -8,23 +8,23 @@ import type {
 } from "@/validations";
 
 export function createDepartment(payload: CreateDepartmentPayload) {
-  return apiClient<ApiResponse<Department>>("/department/create-department", {
+  return apiClient<ApiResponse<Department>>("/departments/create-department", {
     method: "POST",
     body: payload,
   });
 }
 
 export function getAllDepartments() {
-  return apiClient<ApiResponse<Department[]>>("/department/all-department");
+  return apiClient<ApiResponse<Department[]>>("/departments/all-department");
 }
 
 export function getSingleDepartment(departmentId: string) {
-  return apiClient<ApiResponse<Department>>(`/department/${departmentId}`);
+  return apiClient<ApiResponse<Department>>(`/departments/${departmentId}`);
 }
 
 export function getDepartmentPrograms(departmentId: string) {
   return apiClient<ApiResponse<DepartmentProgram[]>>(
-    `/department/${departmentId}/programs`,
+    `/departments/${departmentId}/programs`,
   );
 }
 
@@ -33,7 +33,7 @@ export function assignDepartmentAdmin(
   payload: AssignDepartmentAdminPayload,
 ) {
   return apiClient<ApiResponse<Department>>(
-    `/department/${departmentId}/admin`,
+    `/departments/${departmentId}/admin`,
     { method: "PATCH", body: payload },
   );
 }
@@ -42,14 +42,14 @@ export function updateDepartment(
   departmentId: string,
   payload: UpdateDepartmentPayload,
 ) {
-  return apiClient<ApiResponse<Department>>(`/department/${departmentId}`, {
+  return apiClient<ApiResponse<Department>>(`/departments/${departmentId}`, {
     method: "PATCH",
     body: payload,
   });
 }
 
 export function deleteDepartment(departmentId: string) {
-  return apiClient<ApiResponse<unknown>>(`/department/${departmentId}`, {
+  return apiClient<ApiResponse<unknown>>(`/departments/${departmentId}`, {
     method: "DELETE",
   });
 }

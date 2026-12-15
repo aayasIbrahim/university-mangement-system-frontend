@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { RegisterForm } from "@/components/forms/register-form";
+import { RegisterForm } from "@/components/forms/auth/register-form";
 
 export const metadata: Metadata = {
   title: "Create a student account",
-  description:
-    "Create a Crestmont University student account.",
+  description: "Create a Crestmont University student account.",
 };
 
 export default function RegisterPage() {
