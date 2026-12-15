@@ -1,5 +1,5 @@
 import apiClient from "@/lib/apiClient";
-import type { ApiResponse, Semester } from "@/types";
+import type { ApiResponse, Semester, SemesterListQuery } from "@/types";
 import type {
   CreateSemesterPayload,
   UpdateSemesterPayload,
@@ -12,8 +12,22 @@ export function createSemester(payload: CreateSemesterPayload) {
   });
 }
 
-export function getAllSemesters() {
-  return apiClient<ApiResponse<Semester[]>>("/semester/all-semesters");
+export function getAllSemesters(query: SemesterListQuery = {}) {
+  const searchParams = new URLSearchParams();
+  if (query.page !== undefined) {
+    searchParams.set("page", String(query.page));
+  }
+  if (query.limit !== undefined) {
+    searchParams.set("limit", String(query.limit));
+  }
+  if (query.searchTerm) {
+    searchParams.set("searchTerm", query.searchTerm);
+  }
+  const queryString = searchParams.toString();
+
+  return apiClient<ApiResponse<Semester[]>>(
+    `/semester/all-semesters${queryString ? `?${queryString}` : ""}`,
+  );
 }
 
 export function getSingleSemester(semesterId: string) {

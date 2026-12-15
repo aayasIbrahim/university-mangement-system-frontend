@@ -37,11 +37,14 @@ export function useGetSingleCourse(courseId: string) {
   });
 }
 
-export function useGetCoursePrerequisites(courseId: string) {
+export function useGetCoursePrerequisites(
+  courseId: string,
+  enabled = true,
+) {
   return useQuery({
     queryKey: coursePrerequisitesQueryKey(courseId),
     queryFn: () => getCoursePrerequisites(courseId),
-    enabled: Boolean(courseId),
+    enabled: Boolean(courseId) && enabled,
   });
 }
 
@@ -70,6 +73,9 @@ export function useUpdateCourse() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: coursesQueryKey }),
         queryClient.invalidateQueries({ queryKey: courseQueryKey(courseId) }),
+        queryClient.invalidateQueries({
+          queryKey: coursePrerequisitesQueryKey(courseId),
+        }),
       ]),
   });
 }

@@ -1,12 +1,5 @@
-import { BookOpen } from "lucide-react";
-import { StudentSectionPage } from "@/components/dashboard/student-section-page";
+import CoursesModule from "@/components/modules/courses";
 
 export default function StudentCoursesPage() {
-  return (
-    <StudentSectionPage
-      title="Courses"
-      description="Browse your courses and course materials."
-      icon={BookOpen}
-    />
-  );
+  return <CoursesModule mode="student" />;
 }

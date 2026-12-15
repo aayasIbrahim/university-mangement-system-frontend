@@ -1,3 +1,9 @@
+export interface SemesterListQuery {
+  page?: number;
+  limit?: number;
+  searchTerm?: string;
+}
+
 export interface Semester {
   id: string;
   name: string;

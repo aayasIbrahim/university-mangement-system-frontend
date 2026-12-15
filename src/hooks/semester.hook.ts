@@ -9,6 +9,7 @@ import type {
   CreateSemesterPayload,
   UpdateSemesterPayload,
 } from "@/validations";
+import type { SemesterListQuery } from "@/types";
 import {
   useMutation,
   useQuery,
@@ -19,10 +20,10 @@ export const semestersQueryKey = ["semesters"] as const;
 export const semesterQueryKey = (semesterId: string) =>
   [...semestersQueryKey, semesterId] as const;
 
-export function useGetAllSemesters() {
+export function useGetAllSemesters(query: SemesterListQuery = {}) {
   return useQuery({
-    queryKey: semestersQueryKey,
-    queryFn: getAllSemesters,
+    queryKey: [...semestersQueryKey, query],
+    queryFn: () => getAllSemesters(query),
   });
 }
 
