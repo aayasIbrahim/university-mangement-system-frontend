@@ -1,5 +1,5 @@
 import apiClient from "@/lib/apiClient";
-import type { ApiResponse, Batch } from "@/types";
+import type { ApiResponse, Batch, BatchListQuery } from "@/types";
 import type {
   CreateBatchPayload,
   UpdateBatchPayload,
@@ -12,8 +12,19 @@ export function createBatch(payload: CreateBatchPayload) {
   });
 }
 
-export function getAllBatches() {
-  return apiClient<ApiResponse<Batch[]>>("/batch/all-batches");
+export function getAllBatches(query: BatchListQuery = {}) {
+  const searchParams = new URLSearchParams();
+  if (query.page !== undefined) {
+    searchParams.set("page", String(query.page));
+  }
+  if (query.limit !== undefined) {
+    searchParams.set("limit", String(query.limit));
+  }
+  const queryString = searchParams.toString();
+
+  return apiClient<ApiResponse<Batch[]>>(
+    `/batch/all-batches${queryString ? `?${queryString}` : ""}`,
+  );
 }
 
 export function getSingleBatch(batchId: string) {
