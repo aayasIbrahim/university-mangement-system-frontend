@@ -12,6 +12,7 @@ import type {
   CreateBatchPayload,
   UpdateBatchPayload,
 } from "@/validations";
+import type { BatchListQuery } from "@/types";
 import {
   useMutation,
   useQuery,
@@ -24,10 +25,10 @@ export const batchQueryKey = (batchId: string) =>
 export const batchStudentsQueryKey = (batchId: string) =>
   [...batchQueryKey(batchId), "students"] as const;
 
-export function useGetAllBatches() {
+export function useGetAllBatches(query: BatchListQuery = {}) {
   return useQuery({
-    queryKey: batchesQueryKey,
-    queryFn: getAllBatches,
+    queryKey: [...batchesQueryKey, query],
+    queryFn: () => getAllBatches(query),
   });
 }
 
@@ -87,6 +88,9 @@ function useBatchAction(
       Promise.all([
         queryClient.invalidateQueries({ queryKey: batchesQueryKey }),
         queryClient.invalidateQueries({ queryKey: batchQueryKey(batchId) }),
+        queryClient.invalidateQueries({
+          queryKey: batchStudentsQueryKey(batchId),
+        }),
       ]),
   });
 }

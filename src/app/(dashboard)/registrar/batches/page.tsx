@@ -1,12 +1,5 @@
-import { Layers } from "lucide-react";
-import { AdminSectionPage } from "@/components/dashboard/admin-section-page";
+import BatchesModule from "@/components/modules/batches";
 
-export default function AdminBatchesPage() {
-  return (
-    <AdminSectionPage
-      title="Batches"
-      description="View and manage student batches."
-      icon={Layers}
-    />
-  );
+export default function RegistrarBatchesPage() {
+  return <BatchesModule mode="registrar" />;
 }
