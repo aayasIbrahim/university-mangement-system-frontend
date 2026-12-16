@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface SectionTableProps {
   sections: Section[];
@@ -64,14 +65,7 @@ export function SectionTable({
         </TableHeader>
         <TableBody>
           {isPending ? (
-            <TableRow>
-              <TableCell
-                colSpan={7}
-                className="h-32 text-center text-slate-500"
-              >
-                Loading sections…
-              </TableCell>
-            </TableRow>
+            <TableSkeleton columns={7} label="Loading sections…" />
           ) : sections.length === 0 ? (
             <TableRow>
               <TableCell

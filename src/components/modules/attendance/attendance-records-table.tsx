@@ -11,6 +11,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
+import { SelectField } from "@/components/ui/select-field";
+
+const statusOptions = Object.values(AttendanceStatuses).map((option) => ({
+  value: option,
+  label: option.charAt(0) + option.slice(1).toLowerCase(),
+}));
 
 interface AttendanceRecordsTableProps {
   records: AttendanceRecord[];
@@ -70,14 +77,10 @@ export function AttendanceRecordsTable({
         </TableHeader>
         <TableBody>
           {isPending ? (
-            <TableRow>
-              <TableCell
-                colSpan={canEdit ? 5 : 4}
-                className="h-28 text-center text-slate-500"
-              >
-                Loading attendance…
-              </TableCell>
-            </TableRow>
+            <TableSkeleton
+              columns={canEdit ? 5 : 4}
+              label="Loading attendance…"
+            />
           ) : records.length === 0 ? (
             <TableRow>
               <TableCell
@@ -104,24 +107,19 @@ export function AttendanceRecordsTable({
                   </TableCell>
                   <TableCell>
                     {canEdit ? (
-                      <select
+                      <SelectField
                         value={status}
-                        onChange={(event) =>
+                        options={statusOptions}
+                        placeholder="Status"
+                        aria-label={`Attendance status for ${getStudentName(record)}`}
+                        onValueChange={(value) =>
                           setEdits((current) => ({
                             ...current,
-                            [record.id]: event.target
-                              .value as AttendanceStatus,
+                            [record.id]: value as AttendanceStatus,
                           }))
                         }
-                        className="h-9 rounded-md border border-slate-200 bg-white px-2 text-sm"
-                        aria-label={`Attendance status for ${getStudentName(record)}`}
-                      >
-                        {Object.values(AttendanceStatuses).map((option) => (
-                          <option key={option} value={option}>
-                            {option.charAt(0) + option.slice(1).toLowerCase()}
-                          </option>
-                        ))}
-                      </select>
+                        triggerClassName="h-9 w-36 px-2 text-xs"
+                      />
                     ) : (
                       <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                         {status}

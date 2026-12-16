@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 
 interface SectionFormProps {
   section?: Section;
@@ -130,22 +131,20 @@ export function SectionForm({
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={field.name}>Course</FieldLabel>
-                  <select
+                  <SelectField
                     id={field.name}
                     name={field.name}
                     value={field.state.value}
+                    options={courses.map((course) => ({
+                      value: course.id,
+                      label: `${course.code} — ${course.title}`,
+                    }))}
+                    placeholder="Select a course"
+                    onValueChange={(value) => field.handleChange(value)}
                     onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                    className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                    invalid={invalid}
                     required
-                  >
-                    <option value="">Select a course</option>
-                    {courses.map((course) => (
-                      <option key={course.id} value={course.id}>
-                        {course.code} — {course.title}
-                      </option>
-                    ))}
-                  </select>
+                  />
                   {invalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
@@ -158,22 +157,20 @@ export function SectionForm({
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={field.name}>Semester</FieldLabel>
-                  <select
+                  <SelectField
                     id={field.name}
                     name={field.name}
                     value={field.state.value}
+                    options={semesters.map((semester) => ({
+                      value: semester.id,
+                      label: `${semester.name} (${semester.code})`,
+                    }))}
+                    placeholder="Select a semester"
+                    onValueChange={(value) => field.handleChange(value)}
                     onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                    className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                    invalid={invalid}
                     required
-                  >
-                    <option value="">Select a semester</option>
-                    {semesters.map((semester) => (
-                      <option key={semester.id} value={semester.id}>
-                        {semester.name} ({semester.code})
-                      </option>
-                    ))}
-                  </select>
+                  />
                   {invalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );

@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface BatchDetailsDialogProps {
   batchId: string | null;
@@ -153,9 +154,21 @@ export function BatchDetailsDialog({
                 </span>
               </div>
               {areStudentsPending ? (
-                <p className="py-4 text-sm text-slate-500">
-                  Loading students…
-                </p>
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Student</TableHead>
+                        <TableHead>Student ID</TableHead>
+                        <TableHead>Semester</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      <TableSkeleton columns={4} label="Loading students…" />
+                    </TableBody>
+                  </Table>
+                </div>
               ) : areStudentsError ? (
                 <p role="alert" className="py-4 text-sm text-red-700">
                   {getApiErrorMessage(

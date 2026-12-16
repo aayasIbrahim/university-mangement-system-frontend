@@ -2,6 +2,7 @@ import {
   approveStudentApplication,
   applyForStudentApplication,
   getStudentApplications,
+  getStudentApplicationResume,
   rejectStudentApplication,
   verifyStudentApplicationEmail,
 } from "@/api";
@@ -36,6 +37,12 @@ export function useGetStudentApplications(query?: StudentApplicationQuery) {
   return useQuery({
     queryKey: [...studentApplicationsQueryKey, query],
     queryFn: () => getStudentApplications(query),
+  });
+}
+
+export function useGetStudentApplicationResume() {
+  return useMutation({
+    mutationFn: (url: string) => getStudentApplicationResume(url),
   });
 }
 

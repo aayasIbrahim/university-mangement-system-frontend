@@ -21,6 +21,7 @@ import {
 } from "@/validations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { toast } from "@/components/ui/toast";
 import {
   Dialog,
@@ -346,22 +347,25 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
             <Search aria-hidden="true" className="size-4" />
           </Button>
         </form>
-        <select
-          value={statusFilter}
-          onChange={(event) => {
+        <SelectField
+          value={statusFilter || "ALL"}
+          options={[
+            { value: "ALL", label: "All statuses" },
+            ...Object.values(TranscriptStatuses).map((status) => ({
+              value: status,
+              label: status,
+            })),
+          ]}
+          placeholder="All statuses"
+          onValueChange={(value) => {
             setPage(1);
-            setStatusFilter(event.target.value as TranscriptStatus | "");
+            setStatusFilter(
+              value === "ALL" ? "" : (value as TranscriptStatus),
+            );
           }}
           aria-label="Filter transcripts by status"
-          className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm"
-        >
-          <option value="">All statuses</option>
-          {Object.values(TranscriptStatuses).map((status) => (
-            <option key={status} value={status}>
-              {status}
-            </option>
-          ))}
-        </select>
+          triggerClassName="h-10 w-full sm:w-44"
+        />
       </div>
 
       <TranscriptTable
@@ -423,52 +427,54 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleGenerate} className="space-y-4">
-            <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+            <label
+              htmlFor="transcript-batch"
+              className="block space-y-1.5 text-sm font-medium text-slate-700"
+            >
               <span>Batch</span>
-              <select
+              <SelectField
+                id="transcript-batch"
                 value={selectedBatchId}
-                onChange={(event) => {
-                  setSelectedBatchId(event.target.value);
+                options={batches.map((batch: Batch) => ({
+                  value: batch.id,
+                  label: `${batch.name}${batch.code ? ` (${batch.code})` : ""}`,
+                }))}
+                placeholder={
+                  areBatchesPending ? "Loading batches…" : "Select a batch"
+                }
+                onValueChange={(value) => {
+                  setSelectedBatchId(value);
                   setSelectedStudentId("");
                 }}
                 disabled={areBatchesPending || areBatchesError}
-                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100"
-                required
-              >
-                <option value="">
-                  {areBatchesPending ? "Loading batches…" : "Select a batch"}
-                </option>
-                {batches.map((batch: Batch) => (
-                  <option key={batch.id} value={batch.id}>
-                    {batch.name}
-                    {batch.code ? ` (${batch.code})` : ""}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
-            <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+            <label
+              htmlFor="transcript-student"
+              className="block space-y-1.5 text-sm font-medium text-slate-700"
+            >
               <span>Student</span>
-              <select
+              <SelectField
+                id="transcript-student"
                 value={selectedStudentId}
-                onChange={(event) => setSelectedStudentId(event.target.value)}
-                disabled={!selectedBatchId || areStudentsPending || areStudentsError}
-                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100"
-                required
-              >
-                <option value="">
-                  {!selectedBatchId
+                options={students.map((student) => ({
+                  value: student.id,
+                  label: `${student.name}${
+                    student.studentIdNo ? ` · ${student.studentIdNo}` : ""
+                  }`,
+                }))}
+                placeholder={
+                  !selectedBatchId
                     ? "Select a batch first"
                     : areStudentsPending
                       ? "Loading students…"
-                      : "Select a student"}
-                </option>
-                {students.map((student) => (
-                  <option key={student.id} value={student.id}>
-                    {student.name}
-                    {student.studentIdNo ? ` · ${student.studentIdNo}` : ""}
-                  </option>
-                ))}
-              </select>
+                      : "Select a student"
+                }
+                onValueChange={setSelectedStudentId}
+                disabled={
+                  !selectedBatchId || areStudentsPending || areStudentsError
+                }
+              />
             </label>
             {selectedBatchId &&
               !areStudentsPending &&
@@ -478,27 +484,28 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
                   No active students are available in this batch.
                 </p>
               )}
-            <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+            <label
+              htmlFor="transcript-semester"
+              className="block space-y-1.5 text-sm font-medium text-slate-700"
+            >
               <span>Semester</span>
-              <select
+              <SelectField
+                id="transcript-semester"
                 value={selectedSemesterId}
-                onChange={(event) => setSelectedSemesterId(event.target.value)}
-                disabled={areSemestersPending || areSemestersError}
-                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100"
-                required
-              >
-                <option value="">
-                  {areSemestersPending
+                options={semesters.map((semester: Semester) => ({
+                  value: semester.id,
+                  label: `${semester.name}${
+                    semester.code ? ` (${semester.code})` : ""
+                  }`,
+                }))}
+                placeholder={
+                  areSemestersPending
                     ? "Loading semesters…"
-                    : "Select a semester"}
-                </option>
-                {semesters.map((semester: Semester) => (
-                  <option key={semester.id} value={semester.id}>
-                    {semester.name}
-                    {semester.code ? ` (${semester.code})` : ""}
-                  </option>
-                ))}
-              </select>
+                    : "Select a semester"
+                }
+                onValueChange={setSelectedSemesterId}
+                disabled={areSemestersPending || areSemestersError}
+              />
             </label>
             {generateLookupError && (
               <p role="alert" className="text-sm text-red-700">

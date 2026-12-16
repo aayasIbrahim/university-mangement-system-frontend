@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface DepartmentTableProps {
   departments: Department[];
@@ -62,14 +63,7 @@ export function DepartmentTable({
         </TableHeader>
         <TableBody>
           {isPending ? (
-            <TableRow>
-              <TableCell
-                colSpan={5}
-                className="h-32 text-center text-slate-500"
-              >
-                Loading departments…
-              </TableCell>
-            </TableRow>
+            <TableSkeleton columns={5} label="Loading departments…" />
           ) : departments.length === 0 ? (
             <TableRow>
               <TableCell

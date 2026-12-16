@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface TranscriptTableProps {
   transcripts: Transcript[];
@@ -80,11 +81,7 @@ export function TranscriptTable({
         </TableHeader>
         <TableBody>
           {isPending ? (
-            <TableRow>
-              <TableCell colSpan={7} className="h-32 text-center text-slate-500">
-                Loading transcripts…
-              </TableCell>
-            </TableRow>
+            <TableSkeleton columns={7} label="Loading transcripts…" />
           ) : transcripts.length === 0 ? (
             <TableRow>
               <TableCell colSpan={7} className="h-32 text-center text-slate-500">

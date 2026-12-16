@@ -8,6 +8,7 @@ import type { AuditLog } from "@/types";
 import type { ListAuditLogsQuery } from "@/validations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 import {
   Dialog,
   DialogContent,
@@ -134,11 +135,7 @@ export default function AdminAuditLogsModule() {
             </thead>
             <tbody>
               {isPending ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
-                    Loading audit logs…
-                  </td>
-                </tr>
+                <TableSkeleton columns={6} label="Loading audit logs…" />
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-slate-500">

@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { SelectField } from "@/components/ui/select-field";
 
 export interface EnrollmentStudentOption {
   id: string;
@@ -93,44 +94,45 @@ export function EnrollCourseForm({
         <form onSubmit={submit} className="space-y-4">
           {canSelectStudent && (
             <>
-              <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+              <label
+                htmlFor="enrollment-batch"
+                className="block space-y-1.5 text-sm font-medium text-slate-700"
+              >
                 <span>Batch</span>
-                <select
+                <SelectField
+                  id="enrollment-batch"
                   value={selectedBatchId}
-                  onChange={(event) => {
+                  options={batchOptions.map((batch) => ({
+                    value: batch.id,
+                    label: batch.name,
+                  }))}
+                  placeholder="Select a batch"
+                  onValueChange={(value) => {
                     setStudentId("");
-                    onBatchChange(event.target.value);
+                    onBatchChange(value);
                   }}
-                  className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                  required
-                >
-                  <option value="">Select a batch</option>
-                  {batchOptions.map((batch) => (
-                    <option key={batch.id} value={batch.id}>
-                      {batch.name}
-                    </option>
-                  ))}
-                </select>
+                />
               </label>
-              <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+              <label
+                htmlFor="enrollment-student"
+                className="block space-y-1.5 text-sm font-medium text-slate-700"
+              >
                 <span>Student</span>
-                <select
+                <SelectField
+                  id="enrollment-student"
                   value={studentId}
-                  onChange={(event) => setStudentId(event.target.value)}
+                  options={students.map((student) => ({
+                    value: student.id,
+                    label: `${student.name}${
+                      student.studentIdNo ? ` · ${student.studentIdNo}` : ""
+                    }`,
+                  }))}
+                  placeholder={
+                    studentsPending ? "Loading students…" : "Select a student"
+                  }
+                  onValueChange={setStudentId}
                   disabled={!selectedBatchId || studentsPending}
-                  className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100"
-                  required
-                >
-                  <option value="">
-                    {studentsPending ? "Loading students…" : "Select a student"}
-                  </option>
-                  {students.map((student) => (
-                    <option key={student.id} value={student.id}>
-                      {student.name}
-                      {student.studentIdNo ? ` · ${student.studentIdNo}` : ""}
-                    </option>
-                  ))}
-                </select>
+                />
               </label>
               {studentsErrorMessage && (
                 <p role="alert" className="text-sm text-red-700">
@@ -144,21 +146,21 @@ export function EnrollCourseForm({
               )}
             </>
           )}
-          <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+          <label
+            htmlFor="enrollment-section"
+            className="block space-y-1.5 text-sm font-medium text-slate-700"
+          >
             <span>Course section</span>
-            <select
+            <SelectField
+              id="enrollment-section"
               value={sectionId}
-              onChange={(event) => setSectionId(event.target.value)}
-              className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-              required
-            >
-              <option value="">Select a section</option>
-              {activeSections.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {sectionLabels.get(section.id) ?? section.sectionName}
-                </option>
-              ))}
-            </select>
+              options={activeSections.map((section) => ({
+                value: section.id,
+                label: sectionLabels.get(section.id) ?? section.sectionName,
+              }))}
+              placeholder="Select a section"
+              onValueChange={setSectionId}
+            />
           </label>
           {activeSections.length === 0 && (
             <p className="text-sm text-slate-500">

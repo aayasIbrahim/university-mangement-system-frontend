@@ -49,6 +49,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
+import { SelectField } from "@/components/ui/select-field";
 
 type PaymentsMode = "superadmin" | "financeAdmin" | "student";
 
@@ -436,14 +438,10 @@ export default function PaymentsModule({ mode }: PaymentsModuleProps) {
             </TableHeader>
             <TableBody>
               {isPending ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={isStudent ? 8 : 9}
-                    className="h-32 text-center text-slate-500"
-                  >
-                    Loading invoices…
-                  </TableCell>
-                </TableRow>
+                <TableSkeleton
+                  columns={isStudent ? 8 : 9}
+                  label="Loading invoices…"
+                />
               ) : invoices.length === 0 ? (
                 <TableRow>
                   <TableCell
@@ -748,22 +746,23 @@ export default function PaymentsModule({ mode }: PaymentsModuleProps) {
                   required
                 />
               </label>
-              <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+              <label
+                htmlFor="manual-payment-method"
+                className="block space-y-1.5 text-sm font-medium text-slate-700"
+              >
                 <span>Payment method</span>
-                <select
+                <SelectField
+                  id="manual-payment-method"
                   value={manualMethod}
-                  onChange={(event) =>
-                    setManualMethod(event.target.value as PaymentMethod)
+                  options={Object.values(PaymentMethods).map((method) => ({
+                    value: method,
+                    label: method.replaceAll("_", " "),
+                  }))}
+                  placeholder="Select a payment method"
+                  onValueChange={(value) =>
+                    setManualMethod(value as PaymentMethod)
                   }
-                  className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                  required
-                >
-                  {Object.values(PaymentMethods).map((method) => (
-                    <option key={method} value={method}>
-                      {method.replaceAll("_", " ")}
-                    </option>
-                  ))}
-                </select>
+                />
               </label>
               <label className="block space-y-1.5 text-sm font-medium text-slate-700">
                 <span>Transaction / receipt ID</span>

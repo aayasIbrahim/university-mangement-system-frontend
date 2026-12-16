@@ -1,12 +1,5 @@
-import { FileCheck2 } from "lucide-react";
-import { AdminSectionPage } from "@/components/dashboard/admin-section-page";
+import StudentApplicationsModule from "@/components/modules/student-applications";
 
 export default function AdminApplicationsPage() {
-  return (
-    <AdminSectionPage
-      title="Student applications"
-      description="Review and manage student applications."
-      icon={FileCheck2}
-    />
-  );
+  return <StudentApplicationsModule mode="superadmin" />;
 }

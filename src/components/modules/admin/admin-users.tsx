@@ -9,6 +9,16 @@ import { Role as UserRoles, UserStatus as UserStatuses } from "@/types";
 import type { ListUsersQuery } from "@/validations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 
 const fullName = (user: AdminUser) =>
@@ -105,38 +115,40 @@ export default function AdminUsersModule() {
             <Search aria-hidden="true" className="size-4" />
           </Button>
         </form>
-        <select
-          value={roleFilter}
-          onChange={(event) => {
+        <SelectField
+          value={roleFilter || "ALL"}
+          options={[
+            { value: "ALL", label: "All roles" },
+            ...Object.values(UserRoles).map((role) => ({
+              value: role,
+              label: role.replaceAll("_", " "),
+            })),
+          ]}
+          placeholder="All roles"
+          onValueChange={(value) => {
             setPage(1);
-            setRoleFilter(event.target.value as Role | "");
+            setRoleFilter(value === "ALL" ? "" : (value as Role));
           }}
           aria-label="Filter by role"
-          className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm"
-        >
-          <option value="">All roles</option>
-          {Object.values(UserRoles).map((role) => (
-            <option key={role} value={role}>
-              {role.replaceAll("_", " ")}
-            </option>
-          ))}
-        </select>
-        <select
-          value={statusFilter}
-          onChange={(event) => {
+          triggerClassName="h-10 w-full lg:w-48"
+        />
+        <SelectField
+          value={statusFilter || "ALL"}
+          options={[
+            { value: "ALL", label: "All statuses" },
+            ...Object.values(UserStatuses).map((status) => ({
+              value: status,
+              label: status,
+            })),
+          ]}
+          placeholder="All statuses"
+          onValueChange={(value) => {
             setPage(1);
-            setStatusFilter(event.target.value as UserStatus | "");
+            setStatusFilter(value === "ALL" ? "" : (value as UserStatus));
           }}
           aria-label="Filter by account status"
-          className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm"
-        >
-          <option value="">All statuses</option>
-          {Object.values(UserStatuses).map((status) => (
-            <option key={status} value={status}>
-              {status}
-            </option>
-          ))}
-        </select>
+          triggerClassName="h-10 w-full lg:w-44"
+        />
       </div>
 
       {isError ? (
@@ -148,37 +160,48 @@ export default function AdminUsersModule() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[1050px] text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
-              <tr>
-                <th className="px-4 py-3 font-medium">User</th>
-                <th className="px-4 py-3 font-medium">Contact</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Email verified</th>
-                <th className="px-4 py-3 font-medium">Role</th>
-                <th className="px-4 py-3 text-right font-medium">Action</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="min-w-[1200px] text-left text-sm">
+            <TableHeader className="bg-slate-50 text-slate-600">
+              <TableRow className="hover:bg-slate-50">
+                <TableHead className="whitespace-nowrap px-4 py-3 font-medium">
+                  User
+                </TableHead>
+                <TableHead className="whitespace-nowrap px-4 py-3 font-medium">
+                  Contact
+                </TableHead>
+                <TableHead className="whitespace-nowrap px-4 py-3 font-medium">
+                  Status
+                </TableHead>
+                <TableHead className="px-4 py-3 font-medium">
+                  Email verified
+                </TableHead>
+                <TableHead className="whitespace-nowrap px-4 py-3 font-medium">
+                  Role
+                </TableHead>
+                <TableHead className="px-4 py-3 text-right font-medium">
+                  Action
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {isPending ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
-                    Loading users…
-                  </td>
-                </tr>
+                <TableSkeleton columns={6} label="Loading users…" />
               ) : users.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="px-4 py-10 text-center text-slate-500"
+                  >
                     No users found.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : (
                 users.map((user) => {
                   const isSelf = user.id === currentUserId;
                   const role = roleDrafts[user.id] ?? user.role;
                   return (
-                    <tr key={user.id} className="border-t border-slate-100">
-                      <td className="px-4 py-3">
+                    <TableRow key={user.id}>
+                      <TableCell className="px-4 py-3">
                         <span className="block font-medium text-slate-900">
                           {fullName(user)}
                         </span>
@@ -186,12 +209,12 @@ export default function AdminUsersModule() {
                           {user.id}
                           {isSelf ? " · You" : ""}
                         </span>
-                      </td>
-                      <td className="px-4 py-3 text-slate-600">
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-slate-600">
                         <span className="block">{user.email}</span>
                         <span className="text-xs">{user.phone ?? "No phone"}</span>
-                      </td>
-                      <td className="px-4 py-3">
+                      </TableCell>
+                      <TableCell className="px-4 py-3">
                         <span
                           className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                             user.status === UserStatuses.ACTIVE
@@ -201,31 +224,30 @@ export default function AdminUsersModule() {
                         >
                           {user.status}
                         </span>
-                      </td>
-                      <td className="px-4 py-3 text-slate-600">
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-slate-600">
                         {user.emailVerified ? "Yes" : "No"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <select
+                      </TableCell>
+                      <TableCell className="px-4 py-3">
+                        <SelectField
                           value={role}
-                          disabled={isSelf}
-                          onChange={(event) =>
+                          options={Object.values(UserRoles).map((option) => ({
+                            value: option,
+                            label: option.replaceAll("_", " "),
+                          }))}
+                          placeholder="Select role"
+                          onValueChange={(value) =>
                             setRoleDrafts((current) => ({
                               ...current,
-                              [user.id]: event.target.value as Role,
+                              [user.id]: value as Role,
                             }))
                           }
+                          disabled={isSelf}
                           aria-label={`Role for ${fullName(user)}`}
-                          className="h-9 rounded-md border border-slate-200 bg-white px-2 text-xs disabled:bg-slate-100"
-                        >
-                          {Object.values(UserRoles).map((option) => (
-                            <option key={option} value={option}>
-                              {option.replaceAll("_", " ")}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="px-4 py-3 text-right">
+                          triggerClassName="h-9 w-44 px-2 text-xs"
+                        />
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-right">
                         <Button
                           type="button"
                           variant="outline"
@@ -238,13 +260,13 @@ export default function AdminUsersModule() {
                         >
                           Save role
                         </Button>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 

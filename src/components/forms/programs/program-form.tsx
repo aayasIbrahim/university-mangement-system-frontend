@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { Textarea } from "@/components/ui/textarea";
 
 interface ProgramFormProps {
@@ -161,24 +162,20 @@ export function ProgramForm({
                 return (
                   <Field data-invalid={invalid}>
                     <FieldLabel htmlFor={field.name}>Department</FieldLabel>
-                    <select
+                    <SelectField
                       id={field.name}
                       name={field.name}
                       value={field.state.value}
+                      options={departments.map((department) => ({
+                        value: department.id,
+                        label: `${department.name} (${department.code})`,
+                      }))}
+                      placeholder="Select a department"
+                      onValueChange={(value) => field.handleChange(value)}
                       onBlur={field.handleBlur}
-                      onChange={(event) =>
-                        field.handleChange(event.target.value)
-                      }
-                      className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                      invalid={invalid}
                       required
-                    >
-                      <option value="">Select a department</option>
-                      {departments.map((department) => (
-                        <option key={department.id} value={department.id}>
-                          {department.name} ({department.code})
-                        </option>
-                      ))}
-                    </select>
+                    />
                     {invalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
@@ -283,25 +280,24 @@ export function ProgramForm({
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={field.name}>Program type</FieldLabel>
-                  <select
+                  <SelectField
                     id={field.name}
                     name={field.name}
                     value={field.state.value ?? ProgramType.UNDERGRADUATE}
-                    onBlur={field.handleBlur}
-                    onChange={(event) => {
+                    options={Object.values(ProgramType).map((type) => ({
+                      value: type,
+                      label: type.replaceAll("_", " "),
+                    }))}
+                    placeholder="Select a program type"
+                    onValueChange={(value) => {
                       const selectedType = Object.values(ProgramType).find(
-                        (type) => type === event.target.value,
+                        (type) => type === value,
                       );
                       if (selectedType) field.handleChange(selectedType);
                     }}
-                    className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                  >
-                    {Object.values(ProgramType).map((type) => (
-                      <option key={type} value={type}>
-                        {type.replaceAll("_", " ")}
-                      </option>
-                    ))}
-                  </select>
+                    onBlur={field.handleBlur}
+                    invalid={invalid}
+                  />
                   {invalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );

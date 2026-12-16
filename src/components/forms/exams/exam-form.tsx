@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 
 interface ExamFormProps {
   exam?: Exam;
@@ -139,22 +140,21 @@ export function ExamForm({
                 return (
                   <Field data-invalid={invalid}>
                     <FieldLabel htmlFor={field.name}>Exam type</FieldLabel>
-                    <select
+                    <SelectField
                       id={field.name}
                       name={field.name}
                       value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(event) =>
-                        field.handleChange(getExamType(event.target.value))
+                      options={Object.values(ExamType).map((type) => ({
+                        value: type,
+                        label: type.replaceAll("_", " "),
+                      }))}
+                      placeholder="Select an exam type"
+                      onValueChange={(value) =>
+                        field.handleChange(getExamType(value))
                       }
-                      className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                    >
-                      {Object.values(ExamType).map((type) => (
-                        <option key={type} value={type}>
-                          {type.replaceAll("_", " ")}
-                        </option>
-                      ))}
-                    </select>
+                      onBlur={field.handleBlur}
+                      invalid={invalid}
+                    />
                     {invalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
@@ -167,22 +167,21 @@ export function ExamForm({
                 return (
                   <Field data-invalid={invalid}>
                     <FieldLabel htmlFor={field.name}>Status</FieldLabel>
-                    <select
+                    <SelectField
                       id={field.name}
                       name={field.name}
                       value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(event) =>
-                        field.handleChange(getExamStatus(event.target.value))
+                      options={Object.values(ExamStatus).map((status) => ({
+                        value: status,
+                        label: status.replaceAll("_", " "),
+                      }))}
+                      placeholder="Select a status"
+                      onValueChange={(value) =>
+                        field.handleChange(getExamStatus(value))
                       }
-                      className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                    >
-                      {Object.values(ExamStatus).map((status) => (
-                        <option key={status} value={status}>
-                          {status.replaceAll("_", " ")}
-                        </option>
-                      ))}
-                    </select>
+                      onBlur={field.handleBlur}
+                      invalid={invalid}
+                    />
                     {invalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
@@ -196,22 +195,20 @@ export function ExamForm({
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={field.name}>Section</FieldLabel>
-                  <select
+                  <SelectField
                     id={field.name}
                     name={field.name}
                     value={field.state.value}
+                    options={sections.map((section) => ({
+                      value: section.id,
+                      label: sectionNames(section, courseNames),
+                    }))}
+                    placeholder="Select a section"
+                    onValueChange={(value) => field.handleChange(value)}
                     onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                    className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                    invalid={invalid}
                     required
-                  >
-                    <option value="">Select a section</option>
-                    {sections.map((section) => (
-                      <option key={section.id} value={section.id}>
-                        {sectionNames(section, courseNames)}
-                      </option>
-                    ))}
-                  </select>
+                  />
                   {invalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );

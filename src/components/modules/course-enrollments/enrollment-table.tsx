@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface EnrollmentTableProps {
   enrollments: CourseEnrollment[];
@@ -74,14 +75,7 @@ export function EnrollmentTable({
         </TableHeader>
         <TableBody>
           {isPending ? (
-            <TableRow>
-              <TableCell
-                colSpan={7}
-                className="h-32 text-center text-slate-500"
-              >
-                Loading enrollments…
-              </TableCell>
-            </TableRow>
+            <TableSkeleton columns={7} label="Loading enrollments…" />
           ) : enrollments.length === 0 ? (
             <TableRow>
               <TableCell

@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface ExamTableProps {
   exams: Exam[];
@@ -74,14 +75,7 @@ export function ExamTable({
         </TableHeader>
         <TableBody>
           {isPending ? (
-            <TableRow>
-              <TableCell
-                colSpan={7}
-                className="h-32 text-center text-slate-500"
-              >
-                Loading exams…
-              </TableCell>
-            </TableRow>
+            <TableSkeleton columns={7} label="Loading exams…" />
           ) : exams.length === 0 ? (
             <TableRow>
               <TableCell

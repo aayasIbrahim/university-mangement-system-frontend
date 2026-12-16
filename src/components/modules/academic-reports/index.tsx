@@ -44,6 +44,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
+import { SelectField } from "@/components/ui/select-field";
 
 type AcademicReportsMode = "superadmin" | "registrar" | "departmentAdmin";
 
@@ -224,22 +226,29 @@ export default function AcademicReportsModule({
         </Button>
       </header>
 
-      <label className="block max-w-sm space-y-1.5 text-sm font-medium text-slate-700">
+      <label
+        htmlFor="report-semester-filter"
+        className="block max-w-sm space-y-1.5 text-sm font-medium text-slate-700"
+      >
         <span>Filter by semester</span>
-        <select
-          value={semesterFilter}
-          onChange={(event) => setSemesterFilter(event.target.value)}
+        <SelectField
+          id="report-semester-filter"
+          value={semesterFilter || "ALL"}
+          options={[
+            { value: "ALL", label: "All semesters" },
+            ...semesters.map((semester: Semester) => ({
+              value: semester.id,
+              label: `${semester.name}${
+                semester.code ? ` (${semester.code})` : ""
+              }`,
+            })),
+          ]}
+          placeholder="All semesters"
+          onValueChange={(value) =>
+            setSemesterFilter(value === "ALL" ? "" : value)
+          }
           disabled={areSemestersPending || areSemestersError}
-          className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100"
-        >
-          <option value="">All semesters</option>
-          {semesters.map((semester: Semester) => (
-            <option key={semester.id} value={semester.id}>
-              {semester.name}
-              {semester.code ? ` (${semester.code})` : ""}
-            </option>
-          ))}
-        </select>
+        />
       </label>
 
       {areReportsError ? (
@@ -264,14 +273,10 @@ export default function AcademicReportsModule({
             </TableHeader>
             <TableBody>
               {areReportsPending ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={6}
-                    className="h-32 text-center text-slate-500"
-                  >
-                    Loading academic reports…
-                  </TableCell>
-                </TableRow>
+                <TableSkeleton
+                  columns={6}
+                  label="Loading academic reports…"
+                />
               ) : reports.length === 0 ? (
                 <TableRow>
                   <TableCell
@@ -360,90 +365,93 @@ export default function AcademicReportsModule({
                 maxLength={120}
               />
             </label>
-            <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+            <label
+              htmlFor="report-semester"
+              className="block space-y-1.5 text-sm font-medium text-slate-700"
+            >
               <span>Semester</span>
-              <select
+              <SelectField
+                id="report-semester"
                 value={semesterId}
-                onChange={(event) => setSemesterId(event.target.value)}
-                disabled={areSemestersPending || areSemestersError}
-                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100"
-                required
-              >
-                <option value="">
-                  {areSemestersPending
+                options={semesters.map((semester: Semester) => ({
+                  value: semester.id,
+                  label: `${semester.name}${
+                    semester.code ? ` (${semester.code})` : ""
+                  }`,
+                }))}
+                placeholder={
+                  areSemestersPending
                     ? "Loading semesters…"
-                    : "Select a semester"}
-                </option>
-                {semesters.map((semester: Semester) => (
-                  <option key={semester.id} value={semester.id}>
-                    {semester.name}
-                    {semester.code ? ` (${semester.code})` : ""}
-                  </option>
-                ))}
-              </select>
+                    : "Select a semester"
+                }
+                onValueChange={setSemesterId}
+                disabled={areSemestersPending || areSemestersError}
+              />
             </label>
-            <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+            <label
+              htmlFor="report-type"
+              className="block space-y-1.5 text-sm font-medium text-slate-700"
+            >
               <span>Report type</span>
-              <select
+              <SelectField
+                id="report-type"
                 value={reportType}
-                onChange={(event) => {
-                  setReportType(event.target.value as AcademicReportType);
+                options={Object.values(AcademicReportTypes).map((type) => ({
+                  value: type,
+                  label: reportTypeLabels[type],
+                }))}
+                placeholder="Select a report type"
+                onValueChange={(value) => {
+                  setReportType(value as AcademicReportType);
                   setDepartmentId("");
                   setProgramId("");
                 }}
-                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-              >
-                {Object.values(AcademicReportTypes).map((type) => (
-                  <option key={type} value={type}>
-                    {reportTypeLabels[type]}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
             {reportType === AcademicReportTypes.DEPARTMENT_PERFORMANCE && (
-              <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+              <label
+                htmlFor="report-department"
+                className="block space-y-1.5 text-sm font-medium text-slate-700"
+              >
                 <span>Department</span>
-                <select
+                <SelectField
+                  id="report-department"
                   value={departmentId}
-                  onChange={(event) => setDepartmentId(event.target.value)}
-                  disabled={areDepartmentsPending || areDepartmentsError}
-                  className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100"
-                  required
-                >
-                  <option value="">
-                    {areDepartmentsPending
+                  options={departments.map((department: Department) => ({
+                    value: department.id,
+                    label: `${department.name} (${department.code})`,
+                  }))}
+                  placeholder={
+                    areDepartmentsPending
                       ? "Loading departments…"
-                      : "Select a department"}
-                  </option>
-                  {departments.map((department: Department) => (
-                    <option key={department.id} value={department.id}>
-                      {department.name} ({department.code})
-                    </option>
-                  ))}
-                </select>
+                      : "Select a department"
+                  }
+                  onValueChange={setDepartmentId}
+                  disabled={areDepartmentsPending || areDepartmentsError}
+                />
               </label>
             )}
             {reportType === AcademicReportTypes.PROGRAM_PERFORMANCE && (
-              <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+              <label
+                htmlFor="report-program"
+                className="block space-y-1.5 text-sm font-medium text-slate-700"
+              >
                 <span>Program</span>
-                <select
+                <SelectField
+                  id="report-program"
                   value={programId}
-                  onChange={(event) => setProgramId(event.target.value)}
-                  disabled={areProgramsPending || areProgramsError}
-                  className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100"
-                  required
-                >
-                  <option value="">
-                    {areProgramsPending
+                  options={programs.map((program: Program) => ({
+                    value: program.id,
+                    label: `${program.name} (${program.code})`,
+                  }))}
+                  placeholder={
+                    areProgramsPending
                       ? "Loading programs…"
-                      : "Select a program"}
-                  </option>
-                  {programs.map((program: Program) => (
-                    <option key={program.id} value={program.id}>
-                      {program.name} ({program.code})
-                    </option>
-                  ))}
-                </select>
+                      : "Select a program"
+                  }
+                  onValueChange={setProgramId}
+                  disabled={areProgramsPending || areProgramsError}
+                />
               </label>
             )}
             {lookupError && (

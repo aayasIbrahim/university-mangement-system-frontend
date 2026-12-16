@@ -17,6 +17,7 @@ import {
 import { getApiErrorMessage } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { toast } from "@/components/ui/toast";
 import { z } from "zod";
 import { MarkAttendanceForm } from "@/components/forms/attendance/mark-attendance-form";
@@ -255,24 +256,23 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
                 </p>
               ) : isSessionError ? null : (
                 <>
-                  <label className="block max-w-lg space-y-1.5 text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="attendance-roster-section"
+                    className="block max-w-lg space-y-1.5 text-sm font-medium text-slate-700"
+                  >
                     <span>Section roster</span>
-                    <select
+                    <SelectField
+                      id="attendance-roster-section"
                       value={selectedSectionId}
-                      onChange={(event) =>
-                        setSelectedSectionId(event.target.value)
-                      }
-                      className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                    >
-                      <option value="">Select a section</option>
-                      {Array.from(enrolledSections.entries()).map(
-                        ([sectionId, label]) => (
-                          <option key={sectionId} value={sectionId}>
-                            {label}
-                          </option>
-                        ),
+                      options={Array.from(enrolledSections.entries()).map(
+                        ([sectionId, label]) => ({
+                          value: sectionId,
+                          label,
+                        }),
                       )}
-                    </select>
+                      placeholder="Select a section"
+                      onValueChange={setSelectedSectionId}
+                    />
                   </label>
                   {selectedSectionId && (
                     <MarkAttendanceForm

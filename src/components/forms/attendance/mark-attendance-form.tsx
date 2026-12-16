@@ -13,6 +13,7 @@ import { MarkAttendanceZodSchema } from "@/validations";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 
 interface MarkAttendanceFormProps {
   classSessionId: string;
@@ -159,22 +160,20 @@ export function MarkAttendanceForm({
                 </div>
                 <form.Field name={`attendances[${index}].status`}>
                   {(field) => (
-                    <select
-                      aria-label={`Attendance status for ${studentName(enrollment)}`}
+                    <SelectField
                       value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(event) =>
-                        field.handleChange(getAttendanceStatus(event.target.value))
+                      options={Object.values(AttendanceStatus).map((status) => ({
+                        value: status,
+                        label:
+                          status.charAt(0) + status.slice(1).toLowerCase(),
+                      }))}
+                      placeholder="Select status"
+                      aria-label={`Attendance status for ${studentName(enrollment)}`}
+                      onValueChange={(value) =>
+                        field.handleChange(getAttendanceStatus(value))
                       }
-                      className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                    >
-                      <option value="">Select status</option>
-                      {Object.values(AttendanceStatus).map((status) => (
-                        <option key={status} value={status}>
-                          {status.charAt(0) + status.slice(1).toLowerCase()}
-                        </option>
-                      ))}
-                    </select>
+                      onBlur={field.handleBlur}
+                    />
                   )}
                 </form.Field>
                 <form.Field name={`attendances[${index}].remarks`}>

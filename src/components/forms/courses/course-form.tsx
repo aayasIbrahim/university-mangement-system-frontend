@@ -21,6 +21,10 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  MultiSelectField,
+  SelectField,
+} from "@/components/ui/select-field";
 
 interface CourseFormProps {
   course?: Course;
@@ -200,25 +204,24 @@ export function CourseForm({
                 return (
                   <Field data-invalid={invalid}>
                     <FieldLabel htmlFor={field.name}>Course type</FieldLabel>
-                    <select
+                    <SelectField
                       id={field.name}
                       name={field.name}
                       value={field.state.value ?? CourseType.CORE}
-                      onBlur={field.handleBlur}
-                      onChange={(event) => {
+                      options={Object.values(CourseType).map((type) => ({
+                        value: type,
+                        label: type.replaceAll("_", " "),
+                      }))}
+                      placeholder="Select a course type"
+                      onValueChange={(value) => {
                         const selectedType = Object.values(CourseType).find(
-                          (type) => type === event.target.value,
+                          (type) => type === value,
                         );
                         if (selectedType) field.handleChange(selectedType);
                       }}
-                      className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                    >
-                      {Object.values(CourseType).map((type) => (
-                        <option key={type} value={type}>
-                          {type.replaceAll("_", " ")}
-                        </option>
-                      ))}
-                    </select>
+                      onBlur={field.handleBlur}
+                      invalid={invalid}
+                    />
                     {invalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
@@ -232,30 +235,27 @@ export function CourseForm({
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={field.name}>Department</FieldLabel>
-                  <select
+                  <SelectField
                     id={field.name}
                     name={field.name}
                     value={field.state.value}
-                    disabled={Boolean(course)}
-                    onBlur={field.handleBlur}
-                    onChange={(event) => {
-                      field.handleChange(event.target.value);
+                    options={departments.map((department) => ({
+                      value: department.id,
+                      label: `${department.name} (${department.code})`,
+                    }))}
+                    placeholder="Select a department"
+                    onValueChange={(value) => {
+                      field.handleChange(value);
                       const nextProgram = programs.find(
-                        (program) =>
-                          program.departmentId === event.target.value,
+                        (program) => program.departmentId === value,
                       );
                       form.setFieldValue("programId", nextProgram?.id ?? "");
                     }}
-                    className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:opacity-60"
+                    onBlur={field.handleBlur}
+                    disabled={Boolean(course)}
+                    invalid={invalid}
                     required
-                  >
-                    <option value="">Select a department</option>
-                    {departments.map((department) => (
-                      <option key={department.id} value={department.id}>
-                        {department.name} ({department.code})
-                      </option>
-                    ))}
-                  </select>
+                  />
                   {invalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
@@ -274,25 +274,23 @@ export function CourseForm({
                     return (
                       <Field data-invalid={invalid}>
                         <FieldLabel htmlFor={field.name}>Program</FieldLabel>
-                        <select
+                        <SelectField
                           id={field.name}
                           name={field.name}
                           value={field.state.value}
-                          disabled={Boolean(course) || !departmentPrograms.length}
+                          options={departmentPrograms.map((program) => ({
+                            value: program.id,
+                            label: `${program.name} (${program.code})`,
+                          }))}
+                          placeholder="Select a program"
+                          onValueChange={(value) => field.handleChange(value)}
                           onBlur={field.handleBlur}
-                          onChange={(event) =>
-                            field.handleChange(event.target.value)
+                          disabled={
+                            Boolean(course) || !departmentPrograms.length
                           }
-                          className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:opacity-60"
+                          invalid={invalid}
                           required
-                        >
-                          <option value="">Select a program</option>
-                          {departmentPrograms.map((program) => (
-                            <option key={program.id} value={program.id}>
-                              {program.name} ({program.code})
-                            </option>
-                          ))}
-                        </select>
+                        />
                         {invalid && (
                           <FieldError errors={field.state.meta.errors} />
                         )}
@@ -310,22 +308,20 @@ export function CourseForm({
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={field.name}>Semester</FieldLabel>
-                  <select
+                  <SelectField
                     id={field.name}
                     name={field.name}
                     value={field.state.value}
+                    options={semesters.map((semester) => ({
+                      value: semester.id,
+                      label: `${semester.name} (${semester.code})`,
+                    }))}
+                    placeholder="Select a semester"
+                    onValueChange={(value) => field.handleChange(value)}
                     onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                    className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                    invalid={invalid}
                     required
-                  >
-                    <option value="">Select a semester</option>
-                    {semesters.map((semester) => (
-                      <option key={semester.id} value={semester.id}>
-                        {semester.name} ({semester.code})
-                      </option>
-                    ))}
-                  </select>
+                  />
                   {invalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
@@ -343,31 +339,20 @@ export function CourseForm({
                   <FieldLabel htmlFor={field.name}>
                     Prerequisite courses (optional)
                   </FieldLabel>
-                  <select
+                  <MultiSelectField
                     id={field.name}
                     name={field.name}
-                    multiple
                     value={field.state.value ?? []}
+                    options={courseOptions.map((option) => ({
+                      value: option.id,
+                      label: `${option.code} — ${option.title}`,
+                    }))}
+                    placeholder="Select prerequisite courses"
+                    onValueChange={(value) => field.handleChange(value)}
                     onBlur={field.handleBlur}
-                    onChange={(event) =>
-                      field.handleChange(
-                        Array.from(
-                          event.target.selectedOptions,
-                          (option) => option.value,
-                        ),
-                      )
-                    }
-                    className="min-h-28 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                  >
-                    {courseOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.code} — {option.title}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-xs text-slate-500">
-                    Hold Ctrl (Windows) or Command (Mac) to select multiple.
-                  </p>
+                    invalid={invalid}
+                    description="Choose one or more courses that must be completed first."
+                  />
                   {invalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );

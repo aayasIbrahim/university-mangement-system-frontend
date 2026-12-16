@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface SemesterTableProps {
   semesters: Semester[];
@@ -59,14 +60,7 @@ export function SemesterTable({
         </TableHeader>
         <TableBody>
           {isPending ? (
-            <TableRow>
-              <TableCell
-                colSpan={6}
-                className="h-32 text-center text-slate-500"
-              >
-                Loading semesters…
-              </TableCell>
-            </TableRow>
+            <TableSkeleton columns={6} label="Loading semesters…" />
           ) : semesters.length === 0 ? (
             <TableRow>
               <TableCell

@@ -3,6 +3,7 @@
 import { useGetAdminDashboardStats } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { AdminUser } from "@/types";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 const formatNumber = (value: number | null | undefined) =>
   Number(value ?? 0).toLocaleString(undefined, {
@@ -156,11 +157,7 @@ export default function AdminDashboardModule() {
             </thead>
             <tbody>
               {isPending ? (
-                <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
-                    Loading recent users…
-                  </td>
-                </tr>
+                <TableSkeleton columns={5} label="Loading recent users…" />
               ) : stats?.recentUsers.length ? (
                 stats.recentUsers.map((user) => (
                   <tr key={user.id} className="border-t border-slate-100">

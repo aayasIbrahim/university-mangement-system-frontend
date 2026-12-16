@@ -25,6 +25,7 @@ import type {
 } from "@/validations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { toast } from "@/components/ui/toast";
 import {
   Dialog,
@@ -339,38 +340,40 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
             <Search aria-hidden="true" className="size-4" />
           </Button>
         </form>
-        <select
-          value={typeFilter}
-          onChange={(event) => {
+        <SelectField
+          value={typeFilter || "ALL"}
+          options={[
+            { value: "ALL", label: "All exam types" },
+            ...Object.values(ExamType).map((type) => ({
+              value: type,
+              label: type.replaceAll("_", " "),
+            })),
+          ]}
+          placeholder="All exam types"
+          onValueChange={(value) => {
             setPage(1);
-            setTypeFilter(event.target.value);
+            setTypeFilter(value === "ALL" ? "" : value);
           }}
           aria-label="Filter by exam type"
-          className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm"
-        >
-          <option value="">All exam types</option>
-          {Object.values(ExamType).map((type) => (
-            <option key={type} value={type}>
-              {type.replaceAll("_", " ")}
-            </option>
-          ))}
-        </select>
-        <select
-          value={statusFilter}
-          onChange={(event) => {
+          triggerClassName="h-10 w-full lg:w-48"
+        />
+        <SelectField
+          value={statusFilter || "ALL"}
+          options={[
+            { value: "ALL", label: "All statuses" },
+            ...Object.values(ExamStatus).map((status) => ({
+              value: status,
+              label: status.replaceAll("_", " "),
+            })),
+          ]}
+          placeholder="All statuses"
+          onValueChange={(value) => {
             setPage(1);
-            setStatusFilter(event.target.value);
+            setStatusFilter(value === "ALL" ? "" : value);
           }}
           aria-label="Filter by exam status"
-          className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm"
-        >
-          <option value="">All statuses</option>
-          {Object.values(ExamStatus).map((status) => (
-            <option key={status} value={status}>
-              {status.replaceAll("_", " ")}
-            </option>
-          ))}
-        </select>
+          triggerClassName="h-10 w-full lg:w-44"
+        />
       </div>
 
       <ExamTable

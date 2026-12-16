@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 
 interface BatchFormProps {
   batch?: Batch;
@@ -174,26 +175,24 @@ export function BatchForm({
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={field.name}>Program</FieldLabel>
-                  <select
+                  <SelectField
                     id={field.name}
                     name={field.name}
                     value={field.state.value}
+                    options={programs.map((program) => ({
+                      value: program.id,
+                      label: `${program.name} (${program.code})`,
+                    }))}
+                    placeholder="Select a program"
+                    onValueChange={(value) => field.handleChange(value)}
                     onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
                     disabled={
                       programs.length === 0 ||
                       Boolean(batch && studentCount > 0)
                     }
-                    className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:opacity-60"
+                    invalid={invalid}
                     required
-                  >
-                    <option value="">Select a program</option>
-                    {programs.map((program) => (
-                      <option key={program.id} value={program.id}>
-                        {program.name} ({program.code})
-                      </option>
-                    ))}
-                  </select>
+                  />
                   {batch && studentCount > 0 && (
                     <p className="text-xs text-slate-500">
                       The program cannot be changed while students are assigned.
@@ -270,25 +269,24 @@ export function BatchForm({
                 return (
                   <Field data-invalid={invalid}>
                     <FieldLabel htmlFor={field.name}>Shift</FieldLabel>
-                    <select
+                    <SelectField
                       id={field.name}
                       name={field.name}
                       value={field.state.value ?? BatchShift.MORNING}
-                      onBlur={field.handleBlur}
-                      onChange={(event) => {
+                      options={Object.values(BatchShift).map((shift) => ({
+                        value: shift,
+                        label: shift,
+                      }))}
+                      placeholder="Select a shift"
+                      onValueChange={(value) => {
                         const shift = Object.values(BatchShift).find(
-                          (option) => option === event.target.value,
+                          (option) => option === value,
                         );
                         if (shift) field.handleChange(shift);
                       }}
-                      className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                    >
-                      {Object.values(BatchShift).map((shift) => (
-                        <option key={shift} value={shift}>
-                          {shift}
-                        </option>
-                      ))}
-                    </select>
+                      onBlur={field.handleBlur}
+                      invalid={invalid}
+                    />
                     {invalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
@@ -301,15 +299,19 @@ export function BatchForm({
                 return (
                   <Field data-invalid={invalid}>
                     <FieldLabel htmlFor={field.name}>Status</FieldLabel>
-                    <select
+                    <SelectField
                       id={field.name}
                       name={field.name}
                       value={field.state.value ?? BatchStatus.UPCOMING}
+                      options={statusOptions.map((status) => ({
+                        value: status,
+                        label: status,
+                      }))}
+                      placeholder="Select a status"
                       disabled={batch?.status === BatchStatus.GRADUATED}
-                      onBlur={field.handleBlur}
-                      onChange={(event) => {
+                      onValueChange={(value) => {
                         const status = statusOptions.find(
-                          (option) => option === event.target.value,
+                          (option) => option === value,
                         );
                         if (!status) return;
                         field.handleChange(status);
@@ -320,14 +322,9 @@ export function BatchForm({
                           form.setFieldValue("isActive", false);
                         }
                       }}
-                      className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:opacity-60"
-                    >
-                      {statusOptions.map((status) => (
-                        <option key={status} value={status}>
-                          {status}
-                        </option>
-                      ))}
-                    </select>
+                      onBlur={field.handleBlur}
+                      invalid={invalid}
+                    />
                     {invalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
