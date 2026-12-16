@@ -1,5 +1,5 @@
 import apiClient from "@/lib/apiClient";
-import type { ApiResponse, Section } from "@/types";
+import type { ApiResponse, Section, SectionListQuery } from "@/types";
 import type {
   CreateSectionPayload,
   UpdateSectionPayload,
@@ -12,8 +12,22 @@ export function createSection(payload: CreateSectionPayload) {
   });
 }
 
-export function getAllSections() {
-  return apiClient<ApiResponse<Section[]>>("/section/all-sections");
+export function getAllSections(query: SectionListQuery = {}) {
+  const searchParams = new URLSearchParams();
+  if (query.page !== undefined) {
+    searchParams.set("page", String(query.page));
+  }
+  if (query.limit !== undefined) {
+    searchParams.set("limit", String(query.limit));
+  }
+  if (query.searchTerm) {
+    searchParams.set("searchTerm", query.searchTerm);
+  }
+  const queryString = searchParams.toString();
+
+  return apiClient<ApiResponse<Section[]>>(
+    `/section/all-sections${queryString ? `?${queryString}` : ""}`,
+  );
 }
 
 export function getSingleSection(sectionId: string) {

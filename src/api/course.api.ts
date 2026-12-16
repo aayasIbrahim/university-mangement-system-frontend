@@ -1,5 +1,5 @@
 import apiClient from "@/lib/apiClient";
-import type { ApiResponse, Course } from "@/types";
+import type { ApiResponse, Course, CourseListQuery } from "@/types";
 import type {
   CreateCoursePayload,
   UpdateCoursePayload,
@@ -12,8 +12,22 @@ export function createCourse(payload: CreateCoursePayload) {
   });
 }
 
-export function getAllCourses() {
-  return apiClient<ApiResponse<Course[]>>("/course/all-course");
+export function getAllCourses(query: CourseListQuery = {}) {
+  const searchParams = new URLSearchParams();
+  if (query.page !== undefined) {
+    searchParams.set("page", String(query.page));
+  }
+  if (query.limit !== undefined) {
+    searchParams.set("limit", String(query.limit));
+  }
+  if (query.searchTerm) {
+    searchParams.set("searchTerm", query.searchTerm);
+  }
+  const queryString = searchParams.toString();
+
+  return apiClient<ApiResponse<Course[]>>(
+    `/course/all-course${queryString ? `?${queryString}` : ""}`,
+  );
 }
 
 export function getSingleCourse(courseId: string) {

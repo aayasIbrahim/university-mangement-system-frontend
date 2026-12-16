@@ -25,10 +25,14 @@ export const batchQueryKey = (batchId: string) =>
 export const batchStudentsQueryKey = (batchId: string) =>
   [...batchQueryKey(batchId), "students"] as const;
 
-export function useGetAllBatches(query: BatchListQuery = {}) {
+export function useGetAllBatches(
+  query: BatchListQuery = {},
+  enabled = true,
+) {
   return useQuery({
     queryKey: [...batchesQueryKey, query],
     queryFn: () => getAllBatches(query),
+    enabled,
   });
 }
 
@@ -40,11 +44,11 @@ export function useGetSingleBatch(batchId: string) {
   });
 }
 
-export function useGetBatchStudents(batchId: string) {
+export function useGetBatchStudents(batchId: string, enabled = true) {
   return useQuery({
     queryKey: batchStudentsQueryKey(batchId),
     queryFn: () => getBatchStudents(batchId),
-    enabled: Boolean(batchId),
+    enabled: Boolean(batchId) && enabled,
   });
 }
 

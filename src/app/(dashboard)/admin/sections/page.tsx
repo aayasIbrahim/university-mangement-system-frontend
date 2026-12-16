@@ -1,12 +1,5 @@
-import { Layers } from "lucide-react";
-import { AdminSectionPage } from "@/components/dashboard/admin-section-page";
+import SectionsModule from "@/components/modules/sections";
 
 export default function AdminSectionsPage() {
-  return (
-    <AdminSectionPage
-      title="Sections"
-      description="View and manage course sections."
-      icon={Layers}
-    />
-  );
+  return <SectionsModule mode="superadmin" />;
 }

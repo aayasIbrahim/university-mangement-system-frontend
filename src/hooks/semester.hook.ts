@@ -20,10 +20,14 @@ export const semestersQueryKey = ["semesters"] as const;
 export const semesterQueryKey = (semesterId: string) =>
   [...semestersQueryKey, semesterId] as const;
 
-export function useGetAllSemesters(query: SemesterListQuery = {}) {
+export function useGetAllSemesters(
+  query: SemesterListQuery = {},
+  enabled = true,
+) {
   return useQuery({
     queryKey: [...semestersQueryKey, query],
     queryFn: () => getAllSemesters(query),
+    enabled,
   });
 }
 

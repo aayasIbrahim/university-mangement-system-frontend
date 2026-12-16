@@ -1,12 +1,5 @@
-import { ClipboardList } from "lucide-react";
-import { StudentSectionPage } from "@/components/dashboard/student-section-page";
+import ExamsModule from "@/components/modules/exams";
 
 export default function StudentExamsPage() {
-  return (
-    <StudentSectionPage
-      title="Exams & Marks"
-      description="Review your exam schedules, marks, and results."
-      icon={ClipboardList}
-    />
-  );
+  return <ExamsModule mode="student" />;
 }

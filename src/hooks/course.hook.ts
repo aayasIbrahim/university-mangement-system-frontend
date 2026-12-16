@@ -10,6 +10,7 @@ import type {
   CreateCoursePayload,
   UpdateCoursePayload,
 } from "@/validations";
+import type { CourseListQuery } from "@/types";
 import {
   useMutation,
   useQuery,
@@ -22,10 +23,10 @@ export const courseQueryKey = (courseId: string) =>
 export const coursePrerequisitesQueryKey = (courseId: string) =>
   [...courseQueryKey(courseId), "prerequisites"] as const;
 
-export function useGetAllCourses() {
+export function useGetAllCourses(query: CourseListQuery = {}) {
   return useQuery({
-    queryKey: coursesQueryKey,
-    queryFn: getAllCourses,
+    queryKey: [...coursesQueryKey, query],
+    queryFn: () => getAllCourses(query),
   });
 }
 

@@ -4,6 +4,12 @@ export enum CourseType {
   NON_CREDIT = "NON_CREDIT",
 }
 
+export interface CourseListQuery {
+  page?: number;
+  limit?: number;
+  searchTerm?: string;
+}
+
 export interface Course {
   id: string;
   code: string;

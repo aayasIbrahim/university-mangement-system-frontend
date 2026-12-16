@@ -5,6 +5,7 @@ import {
   ClipboardList,
   CreditCard,
   FileText,
+  Layers,
   LayoutDashboard,
   UserRound,
   UsersRound,
@@ -19,6 +20,7 @@ export const studentRoutes = [
       { title: "Overview", url: prefix, icon: LayoutDashboard },
       { title: "Courses", url: `${prefix}/courses`, icon: BookOpen },
       { title: "Semesters", url: `${prefix}/semesters`, icon: CalendarDays },
+      { title: "Sections", url: `${prefix}/sections`, icon: Layers },
       {
         title: "My Enrollments",
         url: `${prefix}/enrollments`,

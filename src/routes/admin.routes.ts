@@ -44,6 +44,7 @@ export const adminRoutes = [
   {
     title: "Academics",
     items: [
+      { title: "Enrollments", url: `${prefix}/enrollments`, icon: UsersRound },
       { title: "Attendance", url: `${prefix}/attendance`, icon: CalendarCheck },
       { title: "Exams", url: `${prefix}/exams`, icon: ClipboardList },
       { title: "Transcripts", url: `${prefix}/transcripts`, icon: FileText },
