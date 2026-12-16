@@ -14,8 +14,10 @@ export function generateAcademicReport(
   );
 }
 
-export function getAcademicReports() {
-  return apiClient<ApiResponse<AcademicReport[]>>("/academic-reports");
+export function getAcademicReports(semesterId?: string) {
+  return apiClient<ApiResponse<AcademicReport[]>>("/academic-reports", {
+    query: semesterId ? { semesterId } : undefined,
+  });
 }
 
 export function getAcademicReport(reportId: string) {

@@ -1,0 +1,209 @@
+"use client";
+
+import { useGetAdminDashboardStats } from "@/hooks";
+import { getApiErrorMessage } from "@/lib/api-error";
+import type { AdminUser } from "@/types";
+
+const formatNumber = (value: number | null | undefined) =>
+  Number(value ?? 0).toLocaleString(undefined, {
+    maximumFractionDigits: 2,
+  });
+
+const fullName = (user: AdminUser) =>
+  [user.firstName, user.middleName, user.lastName].filter(Boolean).join(" ");
+
+export default function AdminDashboardModule() {
+  const { data, isPending, isError, error } = useGetAdminDashboardStats();
+  const stats = data?.data;
+
+  if (isError) {
+    return (
+      <section className="mx-auto max-w-6xl space-y-4">
+        <Header />
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          {getApiErrorMessage(error, "Unable to load dashboard statistics.")}
+        </p>
+      </section>
+    );
+  }
+
+  const cards = [
+    {
+      label: "Users",
+      value: isPending ? "…" : formatNumber(stats?.users.total),
+      description: "Active records across all user roles",
+    },
+    {
+      label: "Invoices",
+      value: isPending
+        ? "…"
+        : formatNumber(stats?.invoices._count._all),
+      description: `Billed total: ${formatNumber(stats?.invoices._sum.totalAmount)}`,
+    },
+    {
+      label: "Payments verified",
+      value: isPending
+        ? "…"
+        : formatNumber(stats?.verifiedPayments._count._all),
+      description: `Collected: ${formatNumber(stats?.verifiedPayments._sum.amountPaid)}`,
+    },
+    {
+      label: "Outstanding balance",
+      value: isPending
+        ? "…"
+        : formatNumber(stats?.invoices._sum.dueAmount),
+      description: `Paid against invoices: ${formatNumber(stats?.invoices._sum.paidAmount)}`,
+    },
+  ];
+
+  return (
+    <section className="mx-auto max-w-6xl space-y-6">
+      <Header />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((card) => (
+          <article
+            key={card.label}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
+            <p className="text-sm font-medium text-slate-500">{card.label}</p>
+            <p className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
+              {card.value}
+            </p>
+            <p className="mt-2 text-xs leading-5 text-slate-500">
+              {card.description}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-base font-semibold text-slate-900">
+            Users by role
+          </h2>
+          {isPending ? (
+            <p className="mt-4 text-sm text-slate-500">Loading user totals…</p>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {stats?.users.byRole.map(({ role, _count }) => (
+                <div
+                  key={role}
+                  className="flex items-center justify-between text-sm"
+                >
+                  <span className="text-slate-600">
+                    {role.replaceAll("_", " ")}
+                  </span>
+                  <span className="font-semibold text-slate-900">
+                    {_count._all.toLocaleString()}
+                  </span>
+                </div>
+              ))}
+              {stats?.users.byRole.length === 0 && (
+                <p className="text-sm text-slate-500">No user records found.</p>
+              )}
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-base font-semibold text-slate-900">
+            Users by status
+          </h2>
+          {isPending ? (
+            <p className="mt-4 text-sm text-slate-500">Loading user totals…</p>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {stats?.users.byStatus.map(({ status, _count }) => (
+                <div
+                  key={status}
+                  className="flex items-center justify-between text-sm"
+                >
+                  <span className="text-slate-600">
+                    {status.replaceAll("_", " ")}
+                  </span>
+                  <span className="font-semibold text-slate-900">
+                    {_count._all.toLocaleString()}
+                  </span>
+                </div>
+              ))}
+              {stats?.users.byStatus.length === 0 && (
+                <p className="text-sm text-slate-500">No user records found.</p>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 px-5 py-4">
+          <h2 className="text-base font-semibold text-slate-900">
+            Recently added users
+          </h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left text-sm">
+            <thead className="bg-slate-50 text-slate-600">
+              <tr>
+                <th className="px-5 py-3 font-medium">Name</th>
+                <th className="px-5 py-3 font-medium">Email</th>
+                <th className="px-5 py-3 font-medium">Role</th>
+                <th className="px-5 py-3 font-medium">Status</th>
+                <th className="px-5 py-3 font-medium">Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isPending ? (
+                <tr>
+                  <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
+                    Loading recent users…
+                  </td>
+                </tr>
+              ) : stats?.recentUsers.length ? (
+                stats.recentUsers.map((user) => (
+                  <tr key={user.id} className="border-t border-slate-100">
+                    <td className="px-5 py-3 font-medium text-slate-900">
+                      {fullName(user)}
+                    </td>
+                    <td className="px-5 py-3 text-slate-600">{user.email}</td>
+                    <td className="px-5 py-3 text-slate-600">
+                      {user.role.replaceAll("_", " ")}
+                    </td>
+                    <td className="px-5 py-3 text-slate-600">{user.status}</td>
+                    <td className="px-5 py-3 text-slate-600">
+                      {new Date(user.createdAt).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
+                    No recent users found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  );
+}
+
+function Header() {
+  return (
+    <header>
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#176b5b]">
+        Super admin workspace
+      </p>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+        Dashboard overview
+      </h1>
+      <p className="mt-2 text-sm leading-6 text-slate-500">
+        University-wide activity, finance totals, and account summaries.
+      </p>
+    </header>
+  );
+}

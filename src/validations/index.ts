@@ -13,3 +13,4 @@ export * from "./transcript.validation";
 export * from "./academicReport.validation";
 export * from "./payment.validation";
 export * from "./admin.validation";
+export * from "./user.validation";

@@ -13,4 +13,5 @@ export * from "./academicReport.api";
 export * from "./payment.api";
 export * from "./transcript.api";
 export * from "./admin.api";
+export * from "./user.api";
 export * from "../types/api.types";

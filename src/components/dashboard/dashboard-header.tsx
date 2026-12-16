@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   adminRoutes,
@@ -10,7 +11,11 @@ import {
   studentRoutes,
 } from "@/routes";
 import type { Role, SidebarItems } from "@/types";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useLogout } from "@/hooks";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 
 const routesByRole: Partial<Record<Role, SidebarItems>> = {
   STUDENT: studentRoutes,
@@ -41,6 +46,8 @@ const roleInitials: Record<Role, string> = {
 
 export function DashboardHeader({ role }: { role: Role }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const logout = useLogout();
   const routes = routesByRole[role] ?? [];
   const currentPage = routes
     .flatMap((group) => group.items)
@@ -51,6 +58,20 @@ export function DashboardHeader({ role }: { role: Role }) {
           pathname.startsWith(`${item.url}/`)),
     );
   const title = currentPage?.title ?? "Overview";
+
+  const handleLogout = async () => {
+    try {
+      await logout.mutateAsync();
+      router.replace("/login");
+      router.refresh();
+    } catch (error) {
+      toast.add({
+        title: "Unable to log out",
+        description: getApiErrorMessage(error, "Please try again."),
+        type: "error",
+      });
+    }
+  };
 
   return (
     <header className="sticky top-0 z-20 flex h-[68px] shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-9">
@@ -67,13 +88,29 @@ export function DashboardHeader({ role }: { role: Role }) {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1 pr-3 sm:gap-2.5 sm:pr-3.5">
-        <span className="grid size-8 place-items-center rounded-full bg-[#e5f1eb] text-[11px] font-bold text-[#176b5b]">
-          {roleInitials[role]}
-        </span>
-        <span className="hidden text-xs font-semibold text-slate-700 sm:block">
-          {roleLabels[role]}
-        </span>
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1 pr-3 sm:gap-2.5 sm:pr-3.5">
+          <span className="grid size-8 place-items-center rounded-full bg-[#e5f1eb] text-[11px] font-bold text-[#176b5b]">
+            {roleInitials[role]}
+          </span>
+          <span className="hidden text-xs font-semibold text-slate-700 sm:block">
+            {roleLabels[role]}
+          </span>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={logout.isPending}
+          onClick={() => void handleLogout()}
+          aria-label="Log out"
+          title="Log out"
+          className="h-9 gap-1.5 px-2.5 sm:px-3"
+        >
+          <LogOut aria-hidden="true" className="size-4" />
+          <span className="hidden sm:inline">
+            {logout.isPending ? "Logging out…" : "Log out"}
+          </span>
+        </Button>
       </div>
     </header>
   );

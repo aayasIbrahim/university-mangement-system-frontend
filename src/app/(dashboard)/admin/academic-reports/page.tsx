@@ -1,12 +1,5 @@
-import { BarChart3 } from "lucide-react";
-import { AdminSectionPage } from "@/components/dashboard/admin-section-page";
+import AcademicReportsModule from "@/components/modules/academic-reports";
 
 export default function AdminAcademicReportsPage() {
-  return (
-    <AdminSectionPage
-      title="Academic reports"
-      description="Review academic performance and university reports."
-      icon={BarChart3}
-    />
-  );
+  return <AcademicReportsModule mode="superadmin" />;
 }

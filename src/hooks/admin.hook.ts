@@ -43,6 +43,7 @@ export function useUpdateAdminUserRole() {
         queryClient.invalidateQueries({
           queryKey: adminDashboardStatsQueryKey,
         }),
+        queryClient.invalidateQueries({ queryKey: adminAuditLogsQueryKey }),
       ]),
   });
 }

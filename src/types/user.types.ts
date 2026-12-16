@@ -39,4 +39,8 @@ export interface User {
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  studentProfile?: {
+    address?: string | null;
+    emergencyPhone?: string | null;
+  } | null;
 }
