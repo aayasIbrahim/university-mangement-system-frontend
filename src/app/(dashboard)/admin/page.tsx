@@ -1,10 +1,5 @@
-import { RoleDashboardOverview } from "@/components/dashboard/role-dashboard-overview";
+import AdminDashboardModule from "@/components/modules/admin/admin-dashboard";
 
 export default function AdminOverviewPage() {
-  return (
-    <RoleDashboardOverview
-      title="Super admin"
-      description="Manage university users, academic operations, finances, and system activity from your workspace."
-    />
-  );
+  return <AdminDashboardModule />;
 }

@@ -1,12 +1,5 @@
-import { CreditCard } from "lucide-react";
-import { StudentSectionPage } from "@/components/dashboard/student-section-page";
+import PaymentsModule from "@/components/modules/payments";
 
 export default function StudentInvoicesPage() {
-  return (
-    <StudentSectionPage
-      title="My Invoices"
-      description="Review your university invoices and payment information."
-      icon={CreditCard}
-    />
-  );
+  return <PaymentsModule mode="student" />;
 }

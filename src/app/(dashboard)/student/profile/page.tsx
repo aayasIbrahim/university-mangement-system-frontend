@@ -1,12 +1,6 @@
-import { UserRound } from "lucide-react";
-import { StudentSectionPage } from "@/components/dashboard/student-section-page";
+import ProfileModule from "@/components/modules/profile";
+import { Role } from "@/types";
 
 export default function StudentProfilePage() {
-  return (
-    <StudentSectionPage
-      title="Profile"
-      description="Review and manage your student account information."
-      icon={UserRound}
-    />
-  );
+  return <ProfileModule role={Role.STUDENT} />;
 }

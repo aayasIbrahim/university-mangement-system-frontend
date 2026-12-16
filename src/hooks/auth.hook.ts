@@ -8,7 +8,11 @@ import {
   userRegistration,
   verifyAccount,
 } from "@/api";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 export function useLogin() {
   return useMutation({
@@ -37,8 +41,11 @@ export function useResetPassword() {
 }
 
 export function useLogout() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: userLogout,
+    onSuccess: () => queryClient.clear(),
   });
 }
 export function useGetMe() {

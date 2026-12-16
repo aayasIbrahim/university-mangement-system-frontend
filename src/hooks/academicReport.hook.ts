@@ -14,10 +14,10 @@ export const academicReportsQueryKey = ["academic-reports"] as const;
 export const academicReportQueryKey = (reportId: string) =>
   [...academicReportsQueryKey, reportId] as const;
 
-export function useGetAcademicReports() {
+export function useGetAcademicReports(semesterId?: string) {
   return useQuery({
-    queryKey: academicReportsQueryKey,
-    queryFn: getAcademicReports,
+    queryKey: [...academicReportsQueryKey, semesterId ?? "all"] as const,
+    queryFn: () => getAcademicReports(semesterId),
   });
 }
 

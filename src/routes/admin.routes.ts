@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Layers,
   ScrollText,
+  UserRound,
   UsersRound,
 } from "lucide-react";
 
@@ -60,5 +61,9 @@ export const adminRoutes = [
     items: [
       { title: "Invoices", url: `${prefix}/invoices`, icon: CreditCard },
     ],
+  },
+  {
+    title: "Account",
+    items: [{ title: "Profile", url: `${prefix}/profile`, icon: UserRound }],
   },
 ];

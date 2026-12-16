@@ -30,6 +30,23 @@ export interface Invoice {
   paidAmount: number;
   dueAmount: number;
   status: string;
+  createdAt?: string;
+  updatedAt?: string;
+  student?: {
+    id?: string;
+    studentIdNo?: string | null;
+    user?: {
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+    };
+  };
+  semester?: {
+    id?: string;
+    name?: string;
+    code?: string;
+  };
+  payments?: Payment[];
 }
 
 export interface Payment {
@@ -39,6 +56,9 @@ export interface Payment {
   paymentMethod: PaymentMethod;
   transactionId: string;
   status: string;
+  isVerified?: boolean;
+  paidAt?: string | null;
+  refunds?: Refund[];
 }
 
 export interface Refund {
@@ -47,4 +67,5 @@ export interface Refund {
   amount: number;
   status: string;
   reason?: string | null;
+  createdAt?: string;
 }
