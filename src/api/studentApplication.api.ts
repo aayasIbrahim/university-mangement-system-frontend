@@ -86,7 +86,7 @@ export function getStudentApplications(query?: StudentApplicationQuery) {
 }
 
 export function getStudentApplicationResume(url: string) {
-  return apiClient<Blob>(url, { responseType: "blob" });
+  return apiClient<Blob>(url, { responseType: "blob" as never });
 }
 
 export function approveStudentApplication(

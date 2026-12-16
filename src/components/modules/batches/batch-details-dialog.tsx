@@ -207,14 +207,23 @@ export function BatchDetailsDialog({
                           .filter(Boolean)
                           .join(" ");
                         const email = getString(user.email);
+                        const semesterValue = student.semester;
+                        const semester = isRecord(semesterValue)
+                          ? getString(semesterValue.name) ??
+                            getString(semesterValue.code)
+                          : typeof semesterValue === "number"
+                            ? String(semesterValue)
+                            : getString(semesterValue);
 
                         return (
                           <TableRow key={studentId}>
                             <TableCell className="font-medium text-slate-900">
                               {name || email || studentId}
                             </TableCell>
-                            <TableCell>{student.studentIdNo ?? "—"}</TableCell>
-                            <TableCell>{student.semester ?? "—"}</TableCell>
+                            <TableCell>
+                              {getString(student.studentIdNo) ?? "—"}
+                            </TableCell>
+                            <TableCell>{semester ?? "—"}</TableCell>
                             <TableCell>{getString(student.status) ?? "—"}</TableCell>
                           </TableRow>
                         );

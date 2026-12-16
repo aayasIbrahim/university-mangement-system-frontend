@@ -32,15 +32,6 @@ interface SubmitExamMarksFormProps {
   ) => Promise<void>;
 }
 
-interface ExamMarksFormValues {
-  marks: Array<{
-    studentId: string;
-    obtainedMarks: number;
-    isAbsent: boolean;
-    remarks: string;
-  }>;
-}
-
 function studentLabel(enrollment: CourseEnrollment, marksByStudent: Map<string, ExamMark>) {
   const name = [
     enrollment.student?.user?.firstName,
@@ -82,7 +73,7 @@ export function SubmitExamMarksForm({
   const marksByStudent = new Map(
     existingMarks.map((mark) => [mark.studentId, mark]),
   );
-  const defaultValues: ExamMarksFormValues = {
+  const defaultValues: SubmitExamMarksPayload = {
     marks: students.map((enrollment) => {
       const existing = marksByStudent.get(enrollment.studentId);
       return {
@@ -110,12 +101,16 @@ export function SubmitExamMarksForm({
 
       try {
         await onSubmit(exam.id, {
-          marks: value.marks.map((mark) => ({
-            studentId: mark.studentId,
-            obtainedMarks: mark.isAbsent ? 0 : mark.obtainedMarks,
-            isAbsent: mark.isAbsent,
-            ...(mark.remarks.trim() ? { remarks: mark.remarks.trim() } : {}),
-          })),
+          marks: value.marks.map((mark) => {
+            const isAbsent = mark.isAbsent ?? false;
+            const remarks = mark.remarks?.trim();
+            return {
+              studentId: mark.studentId,
+              obtainedMarks: isAbsent ? 0 : mark.obtainedMarks,
+              isAbsent,
+              ...(remarks ? { remarks } : {}),
+            };
+          }),
         });
       } catch (error) {
         setFormError(getApiErrorMessage(error, "Unable to submit exam marks."));

@@ -28,8 +28,8 @@ interface CreateDepartmentFormProps {
 interface CreateDepartmentFormValues {
   name: string;
   code: string;
-  description: string | undefined;
-  adminId: string | undefined;
+  description?: string | null;
+  adminId?: string | null;
 }
 
 export function CreateDepartmentForm({
