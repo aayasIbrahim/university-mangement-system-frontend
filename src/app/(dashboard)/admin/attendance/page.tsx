@@ -1,12 +1,5 @@
-import { CalendarCheck } from "lucide-react";
-import { AdminSectionPage } from "@/components/dashboard/admin-section-page";
+import AttendanceModule from "@/components/modules/attendance";
 
 export default function AdminAttendancePage() {
-  return (
-    <AdminSectionPage
-      title="Attendance"
-      description="Review attendance records across the university."
-      icon={CalendarCheck}
-    />
-  );
+  return <AttendanceModule mode="superadmin" />;
 }

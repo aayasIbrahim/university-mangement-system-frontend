@@ -22,8 +22,8 @@ export function getAllTranscripts(query?: TranscriptQuery) {
   return apiClient<ApiResponse<Transcript[]>>("/transcripts", { query });
 }
 
-export function getMyTranscripts() {
-  return apiClient<ApiResponse<Transcript[]>>("/transcripts/my");
+export function getMyTranscripts(query?: TranscriptQuery) {
+  return apiClient<ApiResponse<Transcript[]>>("/transcripts/my", { query });
 }
 
 export function publishTranscript(transcriptId: string) {

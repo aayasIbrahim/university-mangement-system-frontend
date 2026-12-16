@@ -25,17 +25,19 @@ function invalidateEnrollmentQueries(queryClient: ReturnType<typeof useQueryClie
   ]);
 }
 
-export function useGetMyEnrollments() {
+export function useGetMyEnrollments(enabled = true) {
   return useQuery({
     queryKey: myEnrollmentsQueryKey,
     queryFn: getMyEnrollments,
+    enabled,
   });
 }
 
-export function useGetMyCourses() {
+export function useGetMyCourses(enabled = true) {
   return useQuery({
     queryKey: myCoursesQueryKey,
     queryFn: getMyCourses,
+    enabled,
   });
 }
 

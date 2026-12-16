@@ -1,12 +1,5 @@
-import { UsersRound } from "lucide-react";
-import { StudentSectionPage } from "@/components/dashboard/student-section-page";
+import CourseEnrollmentsModule from "@/components/modules/course-enrollments";
 
 export default function StudentEnrollmentsPage() {
-  return (
-    <StudentSectionPage
-      title="My Enrollments"
-      description="Review the courses and sections you are enrolled in."
-      icon={UsersRound}
-    />
-  );
+  return <CourseEnrollmentsModule mode="student" />;
 }

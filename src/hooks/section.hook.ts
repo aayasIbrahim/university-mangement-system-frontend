@@ -9,6 +9,7 @@ import type {
   CreateSectionPayload,
   UpdateSectionPayload,
 } from "@/validations";
+import type { SectionListQuery } from "@/types";
 import {
   useMutation,
   useQuery,
@@ -19,10 +20,10 @@ export const sectionsQueryKey = ["sections"] as const;
 export const sectionQueryKey = (sectionId: string) =>
   [...sectionsQueryKey, sectionId] as const;
 
-export function useGetAllSections() {
+export function useGetAllSections(query: SectionListQuery = {}) {
   return useQuery({
-    queryKey: sectionsQueryKey,
-    queryFn: getAllSections,
+    queryKey: [...sectionsQueryKey, query],
+    queryFn: () => getAllSections(query),
   });
 }
 

@@ -22,17 +22,25 @@ export const myTranscriptsQueryKey = [...transcriptsQueryKey, "my"] as const;
 export const transcriptQueryKey = (transcriptId: string) =>
   [...transcriptsQueryKey, transcriptId] as const;
 
-export function useGetAllTranscripts(query?: TranscriptQuery) {
+export function useGetAllTranscripts(
+  query?: TranscriptQuery,
+  enabled = true,
+) {
   return useQuery({
     queryKey: transcriptListQueryKey(query),
     queryFn: () => getAllTranscripts(query),
+    enabled,
   });
 }
 
-export function useGetMyTranscripts() {
+export function useGetMyTranscripts(
+  query?: TranscriptQuery,
+  enabled = true,
+) {
   return useQuery({
-    queryKey: myTranscriptsQueryKey,
-    queryFn: getMyTranscripts,
+    queryKey: [...myTranscriptsQueryKey, query ?? {}] as const,
+    queryFn: () => getMyTranscripts(query),
+    enabled,
   });
 }
 

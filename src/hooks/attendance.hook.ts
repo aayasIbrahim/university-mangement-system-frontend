@@ -8,6 +8,7 @@ import type {
   MarkAttendancePayload,
   UpdateAttendancePayload,
 } from "@/validations";
+import type { AttendanceListQuery } from "@/types";
 import {
   useMutation,
   useQuery,
@@ -20,18 +21,24 @@ export const sessionAttendanceQueryKey = (classSessionId: string) =>
 export const studentAttendanceQueryKey = (studentId: string) =>
   [...attendanceQueryKey, "student", studentId] as const;
 
-export function useGetSessionAttendance(classSessionId: string) {
+export function useGetSessionAttendance(
+  classSessionId: string,
+  query: AttendanceListQuery = {},
+) {
   return useQuery({
-    queryKey: sessionAttendanceQueryKey(classSessionId),
-    queryFn: () => getSessionAttendance(classSessionId),
+    queryKey: [...sessionAttendanceQueryKey(classSessionId), query],
+    queryFn: () => getSessionAttendance(classSessionId, query),
     enabled: Boolean(classSessionId),
   });
 }
 
-export function useGetStudentAttendance(studentId: string) {
+export function useGetStudentAttendance(
+  studentId: string,
+  query: AttendanceListQuery = {},
+) {
   return useQuery({
-    queryKey: studentAttendanceQueryKey(studentId),
-    queryFn: () => getStudentAttendance(studentId),
+    queryKey: [...studentAttendanceQueryKey(studentId), query],
+    queryFn: () => getStudentAttendance(studentId, query),
     enabled: Boolean(studentId),
   });
 }

@@ -17,6 +17,15 @@ export const ExamStatus = {
 
 export type ExamStatus = (typeof ExamStatus)[keyof typeof ExamStatus];
 
+export interface ExamListQuery {
+  page?: number;
+  limit?: number;
+  searchTerm?: string;
+  sectionId?: string;
+  type?: ExamType;
+  status?: ExamStatus;
+}
+
 export interface Exam {
   id: string;
   title: string;
@@ -32,6 +41,25 @@ export interface Exam {
   instructorId: string;
   createdAt?: string;
   updatedAt?: string;
+  section?: {
+    id?: string;
+    sectionName?: string;
+    course?: {
+      id?: string;
+      code?: string;
+      title?: string;
+    };
+  };
+  instructor?: {
+    id?: string;
+    userId?: string;
+    user?: {
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+    };
+  };
+  marks?: ExamMark[];
 }
 
 export interface ExamMark {
@@ -43,4 +71,20 @@ export interface ExamMark {
   remarks?: string | null;
   createdAt?: string;
   updatedAt?: string;
+  student?: {
+    id?: string;
+    user?: {
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+    };
+  };
+  submittedBy?: {
+    id?: string;
+    user?: {
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+    };
+  };
 }

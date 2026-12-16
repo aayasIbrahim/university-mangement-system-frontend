@@ -16,6 +16,34 @@ export interface AttendanceRecord {
   remarks?: string | null;
   createdAt?: string;
   updatedAt?: string;
+  student?: {
+    id?: string;
+    studentIdNo?: string | null;
+    user?: {
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+    };
+  };
+  classSession?: {
+    id?: string;
+    date?: string;
+    startTime?: string;
+    endTime?: string;
+    topic?: string | null;
+    status?: string;
+  };
+  submittedBy?: {
+    id?: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+  };
+}
+
+export interface AttendanceListQuery {
+  page?: number;
+  limit?: number;
 }
 
 export interface AttendanceRecordPayload {

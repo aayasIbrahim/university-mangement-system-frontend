@@ -12,6 +12,7 @@ import type {
   SubmitExamMarksPayload,
   UpdateExamPayload,
 } from "@/validations";
+import type { ExamListQuery } from "@/types";
 import {
   useMutation,
   useQuery,
@@ -24,10 +25,10 @@ export const examQueryKey = (examId: string) =>
 export const examMarksQueryKey = (examId: string) =>
   [...examQueryKey(examId), "marks"] as const;
 
-export function useGetAllExams() {
+export function useGetAllExams(query: ExamListQuery = {}) {
   return useQuery({
-    queryKey: examsQueryKey,
-    queryFn: getAllExams,
+    queryKey: [...examsQueryKey, query],
+    queryFn: () => getAllExams(query),
   });
 }
 
