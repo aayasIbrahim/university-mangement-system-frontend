@@ -98,12 +98,12 @@ Add sandbox-only demo credentials for each role below if recruiters need hands-o
 
 | Role | Demo email | Demo password |
 | --- | --- | --- |
-| Administrator | `<admin-demo-email>` | `<admin-demo-password>` |
-| Department administrator | `<department-admin-demo-email>` | `<department-admin-demo-password>` |
-| Registrar | `<registrar-demo-email>` | `<registrar-demo-password>` |
-| Finance staff | `<finance-demo-email>` | `<finance-demo-password>` |
-| Instructor | `<instructor-demo-email>` | `<instructor-demo-password>` |
-| Student | `<student-demo-email>` | `<student-demo-password>` |
+| Administrator | `<superadmin@gmail.com>` | `<Super@admin12345>` |
+| Department administrator | `<department.admin@university.local>` | `<Department@admin12345>` |
+| Registrar | `<registrar@university.local>` | `<Registrar@12345>` |
+| Finance staff | `<finance.admin@university.local>` | `<Finance@admin12345>` |
+| Instructor | `<instructor@university.local>` | `<Instructor@12345>` |
+| Student | `<student@university.local>` | `<Student@12345>` |
 
 ## Available scripts
 
