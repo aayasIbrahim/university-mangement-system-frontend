@@ -1,36 +1,126 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crestmont University Management System
 
-## Getting Started
+A role-based university portal for managing the academic and administrative work behind a campus. The frontend brings student services and staff workflows together in one Next.js application, backed by a separately deployed university API.
 
-First, run the development server:
+## Problems solved by role
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+The portal gives each university role a focused workspace, reducing the need to coordinate academic and administrative work across disconnected tools.
+
+| Role | Problem addressed | Workflows available |
+| --- | --- | --- |
+| **Administrator** | Institution-wide data, user access, admissions, and activity are difficult to oversee in separate systems. | Manage users and roles, review applications, configure academic structures, monitor audit logs, and access reports, records, and invoices. |
+| **Department administrator** | Department teams need to manage their own programs and student progress without relying on central staff for every update. | Manage department programs, courses, batches, semesters, and sections; review applications; track enrollments, attendance, exams, transcripts, and reports. |
+| **Registrar** | Admissions and academic records can become fragmented across the student lifecycle. | Review applications, maintain academic setup, and manage attendance, exams and marks, transcripts, and academic reports. |
+| **Finance staff** | Student billing and payment status need a dedicated place to be managed and reviewed. | Work with invoices and semester records from a finance-focused dashboard. |
+| **Instructor** | Class rosters, attendance, and assessment records need to stay connected to assigned teaching sections. | View sections and enrollments, record attendance, manage exams and marks, and access transcripts. |
+| **Student** | Students need one place to find study progress, academic records, and payment information. | View courses, semesters, sections, enrollments, attendance, exams and marks, transcripts, invoices, and profile information. |
+
+### Shared capabilities
+
+- **Account access:** email/password registration and sign-in, email verification, forgot-password and reset-password flows. Google sign-in is also available when configured.
+- **Academic administration:** departments, programs, courses, semesters, sections, batches, enrollments, exams, attendance, and transcripts.
+- **Admissions and oversight:** application review, academic reports, audit logs, and payment workflows.
+- **First-party API requests:** a same-origin `/api/v1` proxy keeps authentication cookies on the frontend origin.
+
+## Built with
+
+- Next.js 16 (App Router) and React 19
+- TypeScript
+- Tailwind CSS 4
+- TanStack Query for server-state management
+- TanStack Form and Zod for forms and validation
+- Biome for linting and formatting
+
+## How it is structured
+
+```text
+src/
+├── app/
+│   ├── (public)/          # Marketing and authentication pages
+│   └── (dashboard)/       # Role-based portal pages
+├── api/                   # Typed API request modules
+├── components/            # Shared UI, forms, and feature modules
+├── hooks/                 # Reusable data and mutation hooks
+├── providers/             # Query, OAuth, and UI providers
+├── routes/                # Role-specific navigation and route maps
+└── validations/           # Zod schemas
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The browser sends API calls to this app's `/api/v1` route. Next.js rewrites those requests to the configured backend, rather than exposing the backend URL to browser code. This also allows the API to set first-party, `httpOnly` authentication cookies.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Requirements
 
-## Learn More
+- Node.js 20.9 or newer
+- npm
+- Access to a compatible university API
 
-To learn more about Next.js, take a look at the following resources:
+### Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Install dependencies:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   npm install
+   ```
 
-## Deploy on Vercel
+2. Create a local environment file:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. Configure the API target in `.env.local`:
+
+   ```dotenv
+   API_PROXY_TARGET=https://your-api.example.com/api/v1
+   ```
+
+   `API_PROXY_TARGET` is the preferred server-side setting. If it is not set, the app falls back to `NEXT_PUBLIC_API_BASE_URL`. Point it to the API's `/api/v1` base URL.
+
+4. (Optional) Enable Google sign-in by setting the client ID:
+
+   ```dotenv
+   NEXT_PUBLIC_GOOGLE_CLIENT_ID=your-google-oauth-client-id
+   ```
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000).
+
+## Demo access
+
+Add sandbox-only demo credentials for each role below if recruiters need hands-on access. Replace the placeholders only with accounts that contain test data; never use production passwords or real user accounts.
+
+| Role | Demo email | Demo password |
+| --- | --- | --- |
+| Administrator | `<admin-demo-email>` | `<admin-demo-password>` |
+| Department administrator | `<department-admin-demo-email>` | `<department-admin-demo-password>` |
+| Registrar | `<registrar-demo-email>` | `<registrar-demo-password>` |
+| Finance staff | `<finance-demo-email>` | `<finance-demo-password>` |
+| Instructor | `<instructor-demo-email>` | `<instructor-demo-password>` |
+| Student | `<student-demo-email>` | `<student-demo-password>` |
+
+## Available scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Check the project with Biome |
+| `npm run format` | Format project files with Biome |
+
+## Backend contract
+
+This repository contains the frontend; the university API is configured separately. The API should provide the `/api/v1` endpoints consumed by the modules in `src/api`, support the account and academic workflows above, and issue authentication cookies compatible with same-origin proxying.
+
+## Configuration and security notes
+
+- Keep `.env.local` out of version control; do not commit API credentials or private keys.
+- `API_PROXY_TARGET` is server-side configuration. The browser talks to the local `/api/v1` path.
+- Google sign-in is optional. Its OAuth client ID is public configuration; validate authorized origins in the Google Cloud project.
