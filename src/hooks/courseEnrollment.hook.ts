@@ -25,18 +25,24 @@ function invalidateEnrollmentQueries(queryClient: ReturnType<typeof useQueryClie
   ]);
 }
 
-export function useGetMyEnrollments(enabled = true) {
+export function useGetMyEnrollments(
+  enabled = true,
+  params?: { page?: number; limit?: number },
+) {
   return useQuery({
-    queryKey: myEnrollmentsQueryKey,
-    queryFn: getMyEnrollments,
+    queryKey: [...myEnrollmentsQueryKey, params ?? null],
+    queryFn: () => getMyEnrollments(params),
     enabled,
   });
 }
 
-export function useGetMyCourses(enabled = true) {
+export function useGetMyCourses(
+  enabled = true,
+  params?: { page?: number; limit?: number; searchTerm?: string },
+) {
   return useQuery({
-    queryKey: myCoursesQueryKey,
-    queryFn: getMyCourses,
+    queryKey: [...myCoursesQueryKey, params ?? null],
+    queryFn: () => getMyCourses(params),
     enabled,
   });
 }

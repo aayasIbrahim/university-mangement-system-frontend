@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useState } from "react";
+import { Plus, Search } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { CourseEnrollment, Section } from "@/types";
 import {
   useDropEnrolledCourse,
@@ -21,9 +21,11 @@ import type {
   UpdateEnrollmentMarksPayload,
 } from "@/validations";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { EnrollCourseForm, UpdateEnrollmentMarksForm } from "@/components/forms/course-enrollments/enroll-course-form";
 import type { EnrollmentStudentOption } from "@/components/forms/course-enrollments/enroll-course-form";
+import TablePagination from "@/components/ui/table-pagination";
 import { EnrollmentTable } from "./enrollment-table";
 
 type CourseEnrollmentsMode =
@@ -127,23 +129,31 @@ export default function CourseEnrollmentsModule({
   mode,
 }: CourseEnrollmentsModuleProps) {
   const permissions = permissionsByMode[mode];
+  const isStudent = mode === "student";
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const [selectedBatchId, setSelectedBatchId] = useState("");
   const [editingEnrollment, setEditingEnrollment] =
     useState<CourseEnrollment | null>(null);
+  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const {
     data: myEnrollmentsResponse,
     isPending: areEnrollmentsPending,
     isError: areEnrollmentsError,
     error: enrollmentsError,
-  } = useGetMyEnrollments(mode !== "student");
+  } = useGetMyEnrollments(mode !== "student", { page: 1, limit: 100 });
   const {
     data: myCoursesResponse,
     isPending: areMyCoursesPending,
     isError: areMyCoursesError,
     error: myCoursesError,
-  } = useGetMyCourses(mode === "student");
+  } = useGetMyCourses(isStudent, {
+    page,
+    limit: 10,
+    ...(searchTerm ? { searchTerm } : {}),
+  });
   const {
     data: sectionsResponse,
     isError: areSectionsError,
@@ -178,7 +188,6 @@ export default function CourseEnrollmentsModule({
   const updateMarks = useUpdateEnrollmentMarks();
   const dropCourse = useDropEnrolledCourse();
 
-  const isStudent = mode === "student";
   const enrollments = isStudent
     ? (myCoursesResponse?.data ?? [])
     : (myEnrollmentsResponse?.data ?? []);
@@ -224,6 +233,11 @@ export default function CourseEnrollmentsModule({
     : areBatchesError
       ? getApiErrorMessage(batchesError, "Unable to load batches.")
       : undefined;
+  const totalPages = Math.max(myCoursesResponse?.meta.totalPages ?? 1, 1);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
 
   const handleEnroll = async (payload: EnrollInCoursePayload) => {
     await enrollCourse.mutateAsync(payload);
@@ -302,6 +316,27 @@ export default function CourseEnrollmentsModule({
         )}
       </header>
 
+      {isStudent && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setPage(1);
+            setSearchTerm(searchInput.trim());
+          }}
+          className="flex max-w-lg gap-2"
+        >
+          <Input
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Search courses by name or code"
+            aria-label="Search courses by name or code"
+          />
+          <Button type="submit" variant="outline" aria-label="Search courses">
+            <Search aria-hidden="true" className="size-4" />
+          </Button>
+        </form>
+      )}
+
       <EnrollmentTable
         enrollments={enrollments}
         isPending={isEnrollmentsPending}
@@ -312,6 +347,20 @@ export default function CourseEnrollmentsModule({
         onUpdateMarks={setEditingEnrollment}
         onDrop={(enrollment) => void handleDrop(enrollment)}
       />
+
+      {isStudent && (
+        <div className="flex flex-col gap-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            {myCoursesResponse?.meta.total ?? enrollments.length} courses ·
+            {" "}Page {myCoursesResponse?.meta.page ?? page} of {totalPages}
+          </p>
+          <TablePagination
+            totalPages={totalPages}
+            page={page}
+            handlePageChange={setPage}
+          />
+        </div>
+      )}
 
       {isEnrollOpen && (
         <EnrollCourseForm

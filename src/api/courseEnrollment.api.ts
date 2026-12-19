@@ -35,14 +35,34 @@ export function dropEnrolledCourse(enrollmentId: string) {
   );
 }
 
-export function getMyEnrollments() {
+export function getMyEnrollments(params?: {
+  page?: number;
+  limit?: number;
+}) {
   return apiClient<ApiResponse<CourseEnrollment[]>>(
     "/course-enrollments/my-enrollments",
+    { query: params },
   );
 }
 
-export function getMyCourses() {
+export function getMyCourses(params?: {
+  page?: number;
+  limit?: number;
+  searchTerm?: string;
+}) {
+  const searchParams = new URLSearchParams();
+  if (params?.page !== undefined) {
+    searchParams.set("page", String(params.page));
+  }
+  if (params?.limit !== undefined) {
+    searchParams.set("limit", String(params.limit));
+  }
+  if (params?.searchTerm) {
+    searchParams.set("searchTerm", params.searchTerm);
+  }
+  const queryString = searchParams.toString();
+
   return apiClient<ApiResponse<CourseEnrollment[]>>(
-    "/course-enrollments/my-courses",
+    `/course-enrollments/my-courses${queryString ? `?${queryString}` : ""}`,
   );
 }
