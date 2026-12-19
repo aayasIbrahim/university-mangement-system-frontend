@@ -1,8 +1,10 @@
 import apiClient from "@/lib/apiClient";
 import type {
+  AdminAnalytics,
   AdminDashboardStats,
   AdminUser,
   ApiResponse,
+  AnalyticsPeriod,
   AuditLog,
 } from "@/types";
 import type {
@@ -29,6 +31,12 @@ export function getAdminDashboardStats() {
   return apiClient<ApiResponse<AdminDashboardStats>>(
     "/admin/dashboard-stats",
   );
+}
+
+export function getAdminAnalytics(period: AnalyticsPeriod = "30d") {
+  return apiClient<ApiResponse<AdminAnalytics>>("/admin/analytics", {
+    query: { period },
+  });
 }
 
 export function getAdminAuditLogs(query?: ListAuditLogsQuery) {

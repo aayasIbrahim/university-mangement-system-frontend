@@ -4,6 +4,7 @@ import { useGetAdminDashboardStats } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { AdminUser } from "@/types";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
+import AdminAnalyticsSection from "./analytics/admin-analytics-section";
 
 const formatNumber = (value: number | null | undefined) =>
   Number(value ?? 0).toLocaleString(undefined, {
@@ -39,9 +40,7 @@ export default function AdminDashboardModule() {
     },
     {
       label: "Invoices",
-      value: isPending
-        ? "…"
-        : formatNumber(stats?.invoices._count._all),
+      value: isPending ? "…" : formatNumber(stats?.invoices._count._all),
       description: `Billed total: ${formatNumber(stats?.invoices._sum.totalAmount)}`,
     },
     {
@@ -63,6 +62,8 @@ export default function AdminDashboardModule() {
   return (
     <section className="mx-auto max-w-6xl space-y-6">
       <Header />
+      <AdminAnalyticsSection />
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
           <article
@@ -176,7 +177,10 @@ export default function AdminDashboardModule() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
+                  <td
+                    colSpan={5}
+                    className="px-5 py-8 text-center text-slate-500"
+                  >
                     No recent users found.
                   </td>
                 </tr>

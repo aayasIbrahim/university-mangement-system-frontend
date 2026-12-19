@@ -1,9 +1,11 @@
 import {
+  getAdminAnalytics,
   getAdminAuditLogs,
   getAdminDashboardStats,
   getAdminUsers,
   updateAdminUserRole,
 } from "@/api";
+import type { AnalyticsPeriod } from "@/types";
 import type {
   ListAuditLogsQuery,
   ListUsersQuery,
@@ -17,6 +19,7 @@ import {
 
 export const adminUsersQueryKey = ["admin", "users"] as const;
 export const adminDashboardStatsQueryKey = ["admin", "dashboard-stats"] as const;
+export const adminAnalyticsQueryKey = ["admin", "analytics"] as const;
 export const adminAuditLogsQueryKey = ["admin", "audit-logs"] as const;
 
 export function useGetAdminUsers(query?: ListUsersQuery) {
@@ -52,6 +55,13 @@ export function useGetAdminDashboardStats() {
   return useQuery({
     queryKey: adminDashboardStatsQueryKey,
     queryFn: getAdminDashboardStats,
+  });
+}
+
+export function useGetAdminAnalytics(period: AnalyticsPeriod = "30d") {
+  return useQuery({
+    queryKey: [...adminAnalyticsQueryKey, period] as const,
+    queryFn: () => getAdminAnalytics(period),
   });
 }
 

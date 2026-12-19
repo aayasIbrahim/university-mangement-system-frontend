@@ -37,6 +37,33 @@ export interface AdminDashboardStats {
   recentUsers: AdminUser[];
 }
 
+export type AnalyticsPeriod = "7d" | "30d" | "90d" | "12m";
+
+export interface AdminAnalyticsTimeSeries {
+  date: string;
+  users: number;
+  applications: number;
+  enrollments: number;
+  revenue: number;
+  payments: number;
+}
+
+export type AdminAnalyticsDistribution = Record<string, unknown>;
+
+export interface AdminAnalytics {
+  period: AnalyticsPeriod;
+  range: {
+    start: string;
+    end: string;
+  };
+  timeSeries: AdminAnalyticsTimeSeries[];
+  distributions: {
+    invoiceStatus: AdminAnalyticsDistribution[];
+    applicationStatus: AdminAnalyticsDistribution[];
+    enrollmentStatus: AdminAnalyticsDistribution[];
+  };
+}
+
 export interface AuditLog {
   id: string;
   action: string;

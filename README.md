@@ -119,8 +119,27 @@ Add sandbox-only demo credentials for each role below if recruiters need hands-o
 
 This repository contains the frontend; the university API is configured separately. The API should provide the `/api/v1` endpoints consumed by the modules in `src/api`, support the account and academic workflows above, and issue authentication cookies compatible with same-origin proxying.
 
+### Stripe Checkout return URLs
+
+Set these variables in the **backend API environment** used to create Stripe Checkout sessions. They must point to the deployed frontend's student return pages:
+
+```dotenv
+STRIPE_SUCCESS_URL=https://university-mangement-system-eight.vercel.app/student/payment-success
+STRIPE_CANCEL_URL=https://university-mangement-system-eight.vercel.app/student/payment-failed
+```
+
+The success page does not mark an invoice as paid; the backend Stripe webhook remains the source of truth for payment status.
+
 ## Configuration and security notes
 
 - Keep `.env.local` out of version control; do not commit API credentials or private keys.
 - `API_PROXY_TARGET` is server-side configuration. The browser talks to the local `/api/v1` path.
 - Google sign-in is optional. Its OAuth client ID is public configuration; validate authorized origins in the Google Cloud project.
+
+
+URL state sync — সব searchable/filterable/paginated list-এ page, search ও filters URL query params-এ রাখা, যাতে refresh/bookmark করলেও state থাকে।
+
+Public pages — অন্তত পাঁচটি public content page নিশ্চিত করা; বর্তমানে public content-এর মধ্যে মূলত landing page আছে।
+Loading/error handling — loading.tsx, error.tsx, not-found.tsx এবং data-fetching page-গুলোর উপযুক্ত skeleton/error states যোগ করা।
+সব list-এর empty states এবং mobile/tablet/desktop responsive behavior যাচাই করা।
+Application/file upload ও multi-step workflow requirement অনুযায়ী আছে কি না পরীক্ষা করা; upload থাকলে preview ও progress যোগ করা।
