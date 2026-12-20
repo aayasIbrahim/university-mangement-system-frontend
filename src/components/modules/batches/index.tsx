@@ -72,6 +72,7 @@ export default function BatchesModule({ mode }: BatchesModuleProps) {
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAllBatches({ page, limit: 20 });
   const {
     data: programsResponse,
@@ -222,6 +223,7 @@ export default function BatchesModule({ mode }: BatchesModuleProps) {
             ? getApiErrorMessage(error, "Unable to load batches.")
             : undefined
         }
+        onRetry={() => void refetch()}
         canEdit={permissions.canEdit}
         canDelete={permissions.canDelete}
         canAdvance={permissions.canAdvance}

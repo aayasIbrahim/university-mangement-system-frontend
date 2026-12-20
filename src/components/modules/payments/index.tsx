@@ -31,6 +31,7 @@ import {
   type ManualPaymentPayload,
   type RefundPaymentPayload,
 } from "@/validations";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
@@ -148,12 +149,14 @@ export default function PaymentsModule({ mode }: PaymentsModuleProps) {
     isPending: areAllInvoicesPending,
     isError: areAllInvoicesError,
     error: allInvoicesError,
+    refetch: refetchAllInvoices,
   } = useGetAllInvoices();
   const {
     data: myInvoicesResponse,
     isPending: areMyInvoicesPending,
     isError: areMyInvoicesError,
     error: myInvoicesError,
+    refetch: refetchMyInvoices,
   } = useGetMyInvoices();
   const {
     data: invoiceStatusResponse,
@@ -174,6 +177,7 @@ export default function PaymentsModule({ mode }: PaymentsModuleProps) {
   const isPending = isStudent ? areMyInvoicesPending : areAllInvoicesPending;
   const isError = isStudent ? areMyInvoicesError : areAllInvoicesError;
   const listError = isStudent ? myInvoicesError : allInvoicesError;
+  const refetchInvoices = isStudent ? refetchMyInvoices : refetchAllInvoices;
   const invoiceDetails = invoiceStatusResponse?.data;
 
   const [studentId, setStudentId] = useState("");
@@ -414,12 +418,12 @@ export default function PaymentsModule({ mode }: PaymentsModuleProps) {
       </header>
 
       {isError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          {getApiErrorMessage(listError, "Unable to load invoices.")}
-        </div>
+        <ErrorState
+          compact
+          title="Unable to load invoices"
+          message={getApiErrorMessage(listError, "Unable to load invoices.")}
+          onRetry={() => void refetchInvoices()}
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <Table className="min-w-[1000px]">

@@ -39,6 +39,7 @@ export default function DepartmentsModule({
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAllDepartments();
   const createDepartment = useCreateDepartment();
   const updateDepartment = useUpdateDepartment();
@@ -173,6 +174,7 @@ export default function DepartmentsModule({
             ? getApiErrorMessage(error, "Unable to load departments.")
             : undefined
         }
+        onRetry={() => void refetch()}
         isDeletePending={deleteDepartment.isPending}
         canEdit={!isRegistrar}
         canDelete={!isRegistrar}

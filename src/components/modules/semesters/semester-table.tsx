@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import type { Semester } from "@/types";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -15,6 +16,7 @@ interface SemesterTableProps {
   semesters: Semester[];
   isPending: boolean;
   errorMessage?: string;
+  onRetry?: () => void;
   canEdit: boolean;
   canDelete: boolean;
   isDeletePending: boolean;
@@ -27,6 +29,7 @@ export function SemesterTable({
   semesters,
   isPending,
   errorMessage,
+  onRetry,
   canEdit,
   canDelete,
   isDeletePending,
@@ -36,12 +39,12 @@ export function SemesterTable({
 }: SemesterTableProps) {
   if (errorMessage) {
     return (
-      <div
-        role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      >
-        {errorMessage}
-      </div>
+      <ErrorState
+        compact
+        title="Unable to load records"
+        message={errorMessage}
+        onRetry={onRetry}
+      />
     );
   }
 

@@ -7,6 +7,7 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import type { AdminUser, Role, UserStatus } from "@/types";
 import { Role as UserRoles, UserStatus as UserStatuses } from "@/types";
 import type { ListUsersQuery } from "@/validations";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SelectField } from "@/components/ui/select-field";
@@ -44,6 +45,7 @@ export default function AdminUsersModule() {
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAdminUsers(query);
   const { data: currentUserResponse } = useGetMe();
   const updateRole = useUpdateAdminUserRole();
@@ -152,12 +154,12 @@ export default function AdminUsersModule() {
       </div>
 
       {isError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          {getApiErrorMessage(error, "Unable to load users.")}
-        </div>
+        <ErrorState
+          compact
+          title="Unable to load users"
+          message={getApiErrorMessage(error, "Unable to load users.")}
+          onRetry={() => void refetch()}
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <Table className="min-w-[1200px] text-left text-sm">

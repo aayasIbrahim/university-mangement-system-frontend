@@ -56,6 +56,7 @@ export default function ProgramsModule({ mode }: ProgramsModuleProps) {
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAllPrograms();
   const {
     data: departmentsResponse,
@@ -175,6 +176,7 @@ export default function ProgramsModule({ mode }: ProgramsModuleProps) {
             ? getApiErrorMessage(error, "Unable to load programs.")
             : undefined
         }
+        onRetry={() => void refetch()}
         isDeletePending={deleteProgram.isPending}
         canEdit={permissions.canEdit}
         canDelete={permissions.canDelete}

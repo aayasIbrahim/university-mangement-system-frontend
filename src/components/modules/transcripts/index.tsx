@@ -163,12 +163,14 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
     isPending: areAllTranscriptsPending,
     isError: areAllTranscriptsError,
     error: allTranscriptsError,
+    refetch: refetchAllTranscripts,
   } = useGetAllTranscripts(query, !isStudent);
   const {
     data: myTranscriptsResponse,
     isPending: areMyTranscriptsPending,
     isError: areMyTranscriptsError,
     error: myTranscriptsError,
+    refetch: refetchMyTranscripts,
   } = useGetMyTranscripts(query, isStudent);
   const {
     data: batchesResponse,
@@ -209,6 +211,9 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
     : areAllTranscriptsPending;
   const isError = isStudent ? areMyTranscriptsError : areAllTranscriptsError;
   const transcriptError = isStudent ? myTranscriptsError : allTranscriptsError;
+  const refetchTranscripts = isStudent
+    ? refetchMyTranscripts
+    : refetchAllTranscripts;
   const response = isStudent ? myTranscriptsResponse : allTranscriptsResponse;
   const totalPages = Math.max(response?.meta.totalPages ?? 1, 1);
   const batches = batchesResponse?.data ?? [];
@@ -376,6 +381,7 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
             ? getApiErrorMessage(transcriptError, "Unable to load transcripts.")
             : undefined
         }
+        onRetry={() => void refetchTranscripts()}
         canPublish={permissions.canPublish}
         isPublishPending={publishTranscript.isPending}
         onView={(transcript) => setViewingTranscriptId(transcript.id)}

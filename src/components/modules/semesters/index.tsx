@@ -73,6 +73,7 @@ export default function SemestersModule({ mode }: SemestersModuleProps) {
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAllSemesters({
     page,
     limit: 20,
@@ -213,6 +214,7 @@ export default function SemestersModule({ mode }: SemestersModuleProps) {
             ? getApiErrorMessage(error, "Unable to load semesters.")
             : undefined
         }
+        onRetry={() => void refetch()}
         canEdit={permissions.canEdit}
         canDelete={permissions.canDelete}
         isDeletePending={deleteSemester.isPending}

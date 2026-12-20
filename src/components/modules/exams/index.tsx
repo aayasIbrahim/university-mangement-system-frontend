@@ -135,6 +135,7 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAllExams(query);
   const {
     data: sectionsResponse,
@@ -384,6 +385,7 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
             ? getApiErrorMessage(error, "Unable to load exams.")
             : undefined
         }
+        onRetry={() => void refetch()}
         isDeletePending={deleteExam.isPending}
         canEdit={canEditExam}
         canDelete={canDeleteExam}

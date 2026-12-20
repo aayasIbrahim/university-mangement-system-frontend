@@ -1,5 +1,6 @@
 import { Eye, FilePenLine, Pencil, Trash2 } from "lucide-react";
 import type { Exam } from "@/types";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -15,6 +16,7 @@ interface ExamTableProps {
   exams: Exam[];
   isPending: boolean;
   errorMessage?: string;
+  onRetry?: () => void;
   isDeletePending: boolean;
   canEdit: (exam: Exam) => boolean;
   canDelete: (exam: Exam) => boolean;
@@ -39,6 +41,7 @@ export function ExamTable({
   exams,
   isPending,
   errorMessage,
+  onRetry,
   isDeletePending,
   canEdit,
   canDelete,
@@ -50,12 +53,12 @@ export function ExamTable({
 }: ExamTableProps) {
   if (errorMessage) {
     return (
-      <div
-        role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      >
-        {errorMessage}
-      </div>
+      <ErrorState
+        compact
+        title="Unable to load records"
+        message={errorMessage}
+        onRetry={onRetry}
+      />
     );
   }
 

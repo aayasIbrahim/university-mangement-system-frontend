@@ -52,12 +52,14 @@ export default function StudentApplyForm() {
     error: programsError,
     isError: isProgramsError,
     isPending: isProgramsPending,
+    refetch: refetchPrograms,
   } = useGetAllPrograms();
   const {
     data: batchesResponse,
     error: batchesError,
     isError: isBatchesError,
     isPending: isBatchesPending,
+    refetch: refetchBatches,
   } = useGetAllBatches();
   const { mutateAsync: apply, isPending: isApplying } =
     useApplyForStudentApplication();
@@ -335,12 +337,23 @@ export default function StudentApplyForm() {
                         </SelectContent>
                       </Select>
                       {isProgramsError && (
-                        <p role="alert" className="text-sm text-destructive">
-                          {getApiErrorMessage(
-                            programsError,
-                            "Unable to load programs. Please try again later.",
-                          )}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+                          <p role="alert">
+                            {getApiErrorMessage(
+                              programsError,
+                              "Unable to load programs. Please try again.",
+                            )}
+                          </p>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-7 rounded-lg px-2.5 text-xs"
+                            onClick={() => void refetchPrograms()}
+                          >
+                            Try again
+                          </Button>
+                        </div>
                       )}
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />
@@ -398,12 +411,23 @@ export default function StudentApplyForm() {
                         </SelectContent>
                       </Select>
                       {isBatchesError && (
-                        <p role="alert" className="text-sm text-destructive">
-                          {getApiErrorMessage(
-                            batchesError,
-                            "Unable to load batches. Please try again later.",
-                          )}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+                          <p role="alert">
+                            {getApiErrorMessage(
+                              batchesError,
+                              "Unable to load batches. Please try again.",
+                            )}
+                          </p>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-7 rounded-lg px-2.5 text-xs"
+                            onClick={() => void refetchBatches()}
+                          >
+                            Try again
+                          </Button>
+                        </div>
                       )}
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />

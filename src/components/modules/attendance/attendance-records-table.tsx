@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pencil } from "lucide-react";
 import type { AttendanceRecord, AttendanceStatus } from "@/types";
 import { AttendanceStatus as AttendanceStatuses } from "@/types";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -23,6 +24,7 @@ interface AttendanceRecordsTableProps {
   records: AttendanceRecord[];
   isPending: boolean;
   errorMessage?: string;
+  onRetry?: () => void;
   canEdit: boolean;
   isUpdatePending: boolean;
   onUpdate: (record: AttendanceRecord, status: AttendanceStatus) => void;
@@ -46,6 +48,7 @@ export function AttendanceRecordsTable({
   records,
   isPending,
   errorMessage,
+  onRetry,
   canEdit,
   isUpdatePending,
   onUpdate,
@@ -54,12 +57,12 @@ export function AttendanceRecordsTable({
 
   if (errorMessage) {
     return (
-      <div
-        role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      >
-        {errorMessage}
-      </div>
+      <ErrorState
+        compact
+        title="Unable to load records"
+        message={errorMessage}
+        onRetry={onRetry}
+      />
     );
   }
 

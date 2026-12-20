@@ -6,6 +6,7 @@ import { useGetAdminAuditLogs } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { AuditLog } from "@/types";
 import type { ListAuditLogsQuery } from "@/validations";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
@@ -53,6 +54,7 @@ export default function AdminAuditLogsModule() {
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAdminAuditLogs(query);
 
   const logs = logsResponse?.data ?? [];
@@ -114,12 +116,12 @@ export default function AdminAuditLogsModule() {
       </form>
 
       {isError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          {getApiErrorMessage(error, "Unable to load audit logs.")}
-        </div>
+        <ErrorState
+          compact
+          title="Unable to load audit logs"
+          message={getApiErrorMessage(error, "Unable to load audit logs.")}
+          onRetry={() => void refetch()}
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <table className="w-full min-w-[900px] text-left text-sm">

@@ -11,6 +11,7 @@ import {
 import type { StudentApplicationQuery } from "@/api/studentApplication.api";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { StudentApplicationRejectZodSchema } from "@/validations";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SelectField } from "@/components/ui/select-field";
@@ -416,6 +417,7 @@ export default function StudentApplicationsModule({
     isPending,
     isError,
     error,
+    refetch,
   } = useGetStudentApplications(query);
   const approveApplication = useApproveStudentApplication();
   const rejectApplication = useRejectStudentApplication();
@@ -554,12 +556,15 @@ export default function StudentApplicationsModule({
       </div>
 
       {isError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          {getApiErrorMessage(error, "Unable to load student applications.")}
-        </div>
+        <ErrorState
+          compact
+          title="Unable to load student applications"
+          message={getApiErrorMessage(
+            error,
+            "Unable to load student applications.",
+          )}
+          onRetry={() => void refetch()}
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <Table className="min-w-[1000px]">

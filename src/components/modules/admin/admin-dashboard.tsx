@@ -3,6 +3,8 @@
 import { useGetAdminDashboardStats } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { AdminUser } from "@/types";
+import { ErrorState } from "@/components/states/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import AdminAnalyticsSection from "./analytics/admin-analytics-section";
 
@@ -15,19 +17,22 @@ const fullName = (user: AdminUser) =>
   [user.firstName, user.middleName, user.lastName].filter(Boolean).join(" ");
 
 export default function AdminDashboardModule() {
-  const { data, isPending, isError, error } = useGetAdminDashboardStats();
+  const { data, isPending, isError, error, refetch } =
+    useGetAdminDashboardStats();
   const stats = data?.data;
 
   if (isError) {
     return (
       <section className="mx-auto max-w-6xl space-y-4">
         <Header />
-        <p
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          {getApiErrorMessage(error, "Unable to load dashboard statistics.")}
-        </p>
+        <ErrorState
+          title="Unable to load dashboard statistics"
+          message={getApiErrorMessage(
+            error,
+            "Unable to load dashboard statistics.",
+          )}
+          onRetry={() => void refetch()}
+        />
       </section>
     );
   }
@@ -35,26 +40,22 @@ export default function AdminDashboardModule() {
   const cards = [
     {
       label: "Users",
-      value: isPending ? "…" : formatNumber(stats?.users.total),
+      value: formatNumber(stats?.users.total),
       description: "Active records across all user roles",
     },
     {
       label: "Invoices",
-      value: isPending ? "…" : formatNumber(stats?.invoices._count._all),
+      value: formatNumber(stats?.invoices._count._all),
       description: `Billed total: ${formatNumber(stats?.invoices._sum.totalAmount)}`,
     },
     {
       label: "Payments verified",
-      value: isPending
-        ? "…"
-        : formatNumber(stats?.verifiedPayments._count._all),
+      value: formatNumber(stats?.verifiedPayments._count._all),
       description: `Collected: ${formatNumber(stats?.verifiedPayments._sum.amountPaid)}`,
     },
     {
       label: "Outstanding balance",
-      value: isPending
-        ? "…"
-        : formatNumber(stats?.invoices._sum.dueAmount),
+      value: formatNumber(stats?.invoices._sum.dueAmount),
       description: `Paid against invoices: ${formatNumber(stats?.invoices._sum.paidAmount)}`,
     },
   ];
@@ -71,12 +72,20 @@ export default function AdminDashboardModule() {
             className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           >
             <p className="text-sm font-medium text-slate-500">{card.label}</p>
-            <p className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
-              {card.value}
-            </p>
-            <p className="mt-2 text-xs leading-5 text-slate-500">
-              {card.description}
-            </p>
+            {isPending ? (
+              <Skeleton className="mt-2 h-8 w-24" />
+            ) : (
+              <p className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
+                {card.value}
+              </p>
+            )}
+            {isPending ? (
+              <Skeleton className="mt-2.5 h-3.5 w-40" />
+            ) : (
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                {card.description}
+              </p>
+            )}
           </article>
         ))}
       </div>
@@ -87,7 +96,17 @@ export default function AdminDashboardModule() {
             Users by role
           </h2>
           {isPending ? (
-            <p className="mt-4 text-sm text-slate-500">Loading user totals…</p>
+            <div className="mt-4 space-y-3">
+              {Array.from({ length: 4 }, (_, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between gap-4"
+                >
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-10" />
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="mt-4 space-y-3">
               {stats?.users.byRole.map(({ role, _count }) => (
@@ -115,7 +134,17 @@ export default function AdminDashboardModule() {
             Users by status
           </h2>
           {isPending ? (
-            <p className="mt-4 text-sm text-slate-500">Loading user totals…</p>
+            <div className="mt-4 space-y-3">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between gap-4"
+                >
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-10" />
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="mt-4 space-y-3">
               {stats?.users.byStatus.map(({ status, _count }) => (

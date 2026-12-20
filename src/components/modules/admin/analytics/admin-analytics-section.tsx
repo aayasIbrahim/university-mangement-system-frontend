@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useGetAdminAnalytics } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { AdminAnalytics, AnalyticsPeriod } from "@/types";
+import { ErrorState } from "@/components/states/error-state";
 import { SelectField } from "@/components/ui/select-field";
+import { Skeleton } from "@/components/ui/skeleton";
 import AnalyticsMetric from "./analytics-metric";
 import AnalyticsStatusDistribution from "./analytics-status-distribution";
 import AnalyticsTrendChart, { type AnalyticsSeries } from "./analytics-trend-chart";
@@ -34,6 +36,7 @@ export default function AdminAnalyticsSection() {
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAdminAnalytics(period);
 
   return (
@@ -42,6 +45,7 @@ export default function AdminAnalyticsSection() {
       onPeriodChange={setPeriod}
       analytics={response?.data}
       isPending={isPending}
+      onRetry={() => void refetch()}
       errorMessage={
         isError
           ? getApiErrorMessage(error, "Unable to load analytics.")
@@ -57,12 +61,14 @@ function AnalyticsContent({
   analytics,
   isPending,
   errorMessage,
+  onRetry,
 }: {
   period: AnalyticsPeriod;
   onPeriodChange: (period: AnalyticsPeriod) => void;
   analytics?: AdminAnalytics;
   isPending: boolean;
   errorMessage?: string;
+  onRetry?: () => void;
 }) {
   const totals = (analytics?.timeSeries ?? []).reduce(
     (result, bucket) => ({
@@ -99,17 +105,30 @@ function AnalyticsContent({
       </div>
 
       {errorMessage ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          {errorMessage}
-        </p>
-      ) : isPending ? (
-        <div
-          aria-label="Loading analytics"
-          className="h-64 animate-pulse rounded-xl bg-slate-100"
+        <ErrorState
+          compact
+          title="Unable to load analytics"
+          message={errorMessage}
+          onRetry={onRetry}
         />
+      ) : isPending ? (
+        <div aria-label="Loading analytics" className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            {Array.from({ length: 5 }, (_, index) => (
+              <div
+                key={index}
+                className="rounded-xl border border-slate-200 p-4"
+              >
+                <Skeleton className="h-3.5 w-20" />
+                <Skeleton className="mt-3 h-7 w-24" />
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-5 xl:grid-cols-2">
+            <Skeleton className="h-64 rounded-xl" />
+            <Skeleton className="h-64 rounded-xl" />
+          </div>
+        </div>
       ) : analytics ? (
         <AnalyticsDashboard analytics={analytics} totals={totals} />
       ) : null}

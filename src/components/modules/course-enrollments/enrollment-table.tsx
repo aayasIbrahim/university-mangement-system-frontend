@@ -1,5 +1,6 @@
 import { Pencil, UserRoundX } from "lucide-react";
 import type { CourseEnrollment } from "@/types";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -15,6 +16,7 @@ interface EnrollmentTableProps {
   enrollments: CourseEnrollment[];
   isPending: boolean;
   errorMessage?: string;
+  onRetry?: () => void;
   isDropPending: boolean;
   canUpdateMarks: boolean;
   canDrop: boolean;
@@ -42,6 +44,7 @@ export function EnrollmentTable({
   enrollments,
   isPending,
   errorMessage,
+  onRetry,
   isDropPending,
   canUpdateMarks,
   canDrop,
@@ -50,12 +53,12 @@ export function EnrollmentTable({
 }: EnrollmentTableProps) {
   if (errorMessage) {
     return (
-      <div
-        role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      >
-        {errorMessage}
-      </div>
+      <ErrorState
+        compact
+        title="Unable to load records"
+        message={errorMessage}
+        onRetry={onRetry}
+      />
     );
   }
 

@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import type { Program } from "@/types";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -16,6 +17,7 @@ interface ProgramTableProps {
   departmentNames: ReadonlyMap<string, string>;
   isPending: boolean;
   errorMessage?: string;
+  onRetry?: () => void;
   isDeletePending: boolean;
   canEdit: boolean;
   canDelete: boolean;
@@ -29,6 +31,7 @@ export function ProgramTable({
   departmentNames,
   isPending,
   errorMessage,
+  onRetry,
   isDeletePending,
   canEdit,
   canDelete,
@@ -38,12 +41,12 @@ export function ProgramTable({
 }: ProgramTableProps) {
   if (errorMessage) {
     return (
-      <div
-        role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      >
-        {errorMessage}
-      </div>
+      <ErrorState
+        compact
+        title="Unable to load records"
+        message={errorMessage}
+        onRetry={onRetry}
+      />
     );
   }
 

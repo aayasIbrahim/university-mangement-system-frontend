@@ -1,5 +1,6 @@
 import { Eye, Send } from "lucide-react";
 import type { Transcript } from "@/types";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -15,6 +16,7 @@ interface TranscriptTableProps {
   transcripts: Transcript[];
   isPending: boolean;
   errorMessage?: string;
+  onRetry?: () => void;
   canPublish: boolean;
   isPublishPending: boolean;
   onView: (transcript: Transcript) => void;
@@ -49,6 +51,7 @@ export function TranscriptTable({
   transcripts,
   isPending,
   errorMessage,
+  onRetry,
   canPublish,
   isPublishPending,
   onView,
@@ -56,12 +59,12 @@ export function TranscriptTable({
 }: TranscriptTableProps) {
   if (errorMessage) {
     return (
-      <div
-        role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      >
-        {errorMessage}
-      </div>
+      <ErrorState
+        compact
+        title="Unable to load records"
+        message={errorMessage}
+        onRetry={onRetry}
+      />
     );
   }
 

@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import type { Batch } from "@/types";
 import { BatchStatus } from "@/types";
+import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -21,6 +22,7 @@ interface BatchTableProps {
   batches: Batch[];
   isPending: boolean;
   errorMessage?: string;
+  onRetry?: () => void;
   canEdit: boolean;
   canDelete: boolean;
   canAdvance: boolean;
@@ -38,6 +40,7 @@ export function BatchTable({
   batches,
   isPending,
   errorMessage,
+  onRetry,
   canEdit,
   canDelete,
   canAdvance,
@@ -52,12 +55,12 @@ export function BatchTable({
 }: BatchTableProps) {
   if (errorMessage) {
     return (
-      <div
-        role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      >
-        {errorMessage}
-      </div>
+      <ErrorState
+        compact
+        title="Unable to load records"
+        message={errorMessage}
+        onRetry={onRetry}
+      />
     );
   }
 

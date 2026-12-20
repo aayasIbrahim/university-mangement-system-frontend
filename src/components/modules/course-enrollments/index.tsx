@@ -143,12 +143,14 @@ export default function CourseEnrollmentsModule({
     isPending: areEnrollmentsPending,
     isError: areEnrollmentsError,
     error: enrollmentsError,
+    refetch: refetchMyEnrollments,
   } = useGetMyEnrollments(mode !== "student", { page: 1, limit: 100 });
   const {
     data: myCoursesResponse,
     isPending: areMyCoursesPending,
     isError: areMyCoursesError,
     error: myCoursesError,
+    refetch: refetchMyCourses,
   } = useGetMyCourses(isStudent, {
     page,
     limit: 10,
@@ -203,6 +205,9 @@ export default function CourseEnrollmentsModule({
         "Unable to load course enrollments.",
       )
     : undefined;
+  const refetchEnrollments = isStudent
+    ? refetchMyCourses
+    : refetchMyEnrollments;
   const sections = sectionsResponse?.data ?? [];
   const batches = batchesResponse?.data ?? [];
   const students = getStudentRows(batchStudentsResponse?.data);
@@ -341,6 +346,7 @@ export default function CourseEnrollmentsModule({
         enrollments={enrollments}
         isPending={isEnrollmentsPending}
         errorMessage={enrollmentsErrorMessage}
+        onRetry={() => void refetchEnrollments()}
         isDropPending={dropCourse.isPending}
         canUpdateMarks={permissions.canUpdateMarks}
         canDrop={permissions.canDrop}

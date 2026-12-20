@@ -72,6 +72,7 @@ export default function SectionsModule({ mode }: SectionsModuleProps) {
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAllSections({
     page,
     limit: 20,
@@ -234,6 +235,7 @@ export default function SectionsModule({ mode }: SectionsModuleProps) {
             ? getApiErrorMessage(error, "Unable to load sections.")
             : undefined
         }
+        onRetry={() => void refetch()}
         canEdit={permissions.canEdit}
         canDelete={permissions.canDelete}
         isDeletePending={deleteSection.isPending}

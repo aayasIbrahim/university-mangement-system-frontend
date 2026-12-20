@@ -119,6 +119,7 @@ export default function CoursesModule({ mode }: CoursesModuleProps) {
     isPending,
     isError,
     error,
+    refetch,
   } = useGetAllCourses();
   const {
     data: departmentsResponse,
@@ -284,6 +285,7 @@ export default function CoursesModule({ mode }: CoursesModuleProps) {
             ? getApiErrorMessage(error, "Unable to load courses.")
             : undefined
         }
+        onRetry={() => void refetch()}
         canEdit={permissions.canEdit}
         canDelete={permissions.canDelete}
         isDeletePending={deleteCourse.isPending}

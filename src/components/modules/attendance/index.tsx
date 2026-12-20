@@ -18,7 +18,9 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SelectField } from "@/components/ui/select-field";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
+import { ErrorState } from "@/components/states/error-state";
 import { z } from "zod";
 import { MarkAttendanceForm } from "@/components/forms/attendance/mark-attendance-form";
 import { AttendanceRecordsTable } from "./attendance-records-table";
@@ -76,6 +78,7 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
     isPending: areEnrollmentsPending,
     isError: areEnrollmentsError,
     error: enrollmentsError,
+    refetch: refetchEnrollments,
   } = useGetMyEnrollments(mode !== "registrar");
   const enrollments = enrollmentsResponse?.data ?? [];
   const ownStudentId = isStudent
@@ -102,6 +105,7 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
     isPending: isSessionPending,
     isError: isSessionError,
     error: sessionError,
+    refetch: refetchSession,
   } = useGetSessionAttendance(sessionQueryId, { page: 1, limit: 100 });
   const resolvedStudentId = isStudent ? ownStudentId : studentQueryId;
   const {
@@ -109,6 +113,7 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
     isPending: isStudentPending,
     isError: isStudentError,
     error: studentError,
+    refetch: refetchStudent,
   } = useGetStudentAttendance(resolvedStudentId, { page: 1, limit: 100 });
 
   const markAttendance = useMarkSessionAttendance();
@@ -233,6 +238,7 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
                     )
                   : undefined
               }
+              onRetry={() => void refetchSession()}
               canEdit={permissions.canEdit}
               isUpdatePending={updateAttendance.isPending}
               onUpdate={(record, status) =>
@@ -244,16 +250,23 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
           {permissions.canMark && sessionQueryId && !isSessionPending && (
             <div className="space-y-4 border-t border-slate-100 pt-4">
               {areEnrollmentsPending ? (
-                <p className="text-sm text-slate-500">
-                  Loading enrolled students…
-                </p>
+                <div
+                  aria-label="Loading enrolled students"
+                  className="space-y-3"
+                >
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-10 w-full max-w-lg rounded-lg" />
+                </div>
               ) : areEnrollmentsError ? (
-                <p role="alert" className="text-sm text-red-700">
-                  {getApiErrorMessage(
+                <ErrorState
+                  compact
+                  title="Unable to load enrolled students"
+                  message={getApiErrorMessage(
                     enrollmentsError,
                     "Unable to load enrolled students.",
                   )}
-                </p>
+                  onRetry={() => void refetchEnrollments()}
+                />
               ) : isSessionError ? null : (
                 <>
                   <label
@@ -324,16 +337,20 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
           </p>
         )}
         {isStudent && areEnrollmentsPending ? (
-          <p className="text-sm text-slate-500">
-            Looking up your student profile…
-          </p>
+          <div aria-label="Loading your attendance history" className="space-y-3">
+            <Skeleton className="h-4 w-48" />
+            <Skeleton className="h-32 w-full rounded-xl" />
+          </div>
         ) : isStudent && areEnrollmentsError ? (
-          <p role="alert" className="text-sm text-red-700">
-            {getApiErrorMessage(
+          <ErrorState
+            compact
+            title="Unable to resolve your student profile"
+            message={getApiErrorMessage(
               enrollmentsError,
               "Unable to resolve your student profile.",
             )}
-          </p>
+            onRetry={() => void refetchEnrollments()}
+          />
         ) : !resolvedStudentId ? (
           <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
             {isStudent
@@ -352,6 +369,7 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
                   )
                 : undefined
             }
+            onRetry={() => void refetchStudent()}
             canEdit={false}
             isUpdatePending={false}
             onUpdate={() => undefined}

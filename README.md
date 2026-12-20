@@ -139,7 +139,4 @@ The success page does not mark an invoice as paid; the backend Stripe webhook re
 
 URL state sync — সব searchable/filterable/paginated list-এ page, search ও filters URL query params-এ রাখা, যাতে refresh/bookmark করলেও state থাকে।
 
-Public pages — অন্তত পাঁচটি public content page নিশ্চিত করা; বর্তমানে public content-এর মধ্যে মূলত landing page আছে।
 Loading/error handling — loading.tsx, error.tsx, not-found.tsx এবং data-fetching page-গুলোর উপযুক্ত skeleton/error states যোগ করা।
-সব list-এর empty states এবং mobile/tablet/desktop responsive behavior যাচাই করা।
-Application/file upload ও multi-step workflow requirement অনুযায়ী আছে কি না পরীক্ষা করা; upload থাকলে preview ও progress যোগ করা।

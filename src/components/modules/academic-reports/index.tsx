@@ -22,6 +22,8 @@ import {
   useGetAllSemesters,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ErrorState } from "@/components/states/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   GenerateAcademicReportZodSchema,
   type GenerateAcademicReportPayload,
@@ -98,6 +100,7 @@ export default function AcademicReportsModule({
     isPending: areReportsPending,
     isError: areReportsError,
     error: reportsError,
+    refetch: refetchReports,
   } = useGetAcademicReports(semesterFilter || undefined);
   const {
     data: semestersResponse,
@@ -122,6 +125,7 @@ export default function AcademicReportsModule({
     isPending: areDetailsPending,
     isError: areDetailsError,
     error: detailsError,
+    refetch: refetchDetails,
   } = useGetAcademicReport(viewingReportId);
   const generateReport = useGenerateAcademicReport();
 
@@ -252,12 +256,15 @@ export default function AcademicReportsModule({
       </label>
 
       {areReportsError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          {getApiErrorMessage(reportsError, "Unable to load academic reports.")}
-        </div>
+        <ErrorState
+          compact
+          title="Unable to load academic reports"
+          message={getApiErrorMessage(
+            reportsError,
+            "Unable to load academic reports.",
+          )}
+          onRetry={() => void refetchReports()}
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <Table className="min-w-[900px]">
@@ -500,11 +507,28 @@ export default function AcademicReportsModule({
             </DialogDescription>
           </DialogHeader>
           {areDetailsPending ? (
-            <p className="text-sm text-slate-500">Loading report…</p>
+            <div
+              aria-label="Loading report details"
+              className="space-y-4"
+            >
+              <Skeleton className="h-24 w-full rounded-xl" />
+              <Skeleton className="h-5 w-40" />
+              <div className="space-y-3">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <Skeleton key={index} className="h-4 w-full" />
+                ))}
+              </div>
+            </div>
           ) : areDetailsError ? (
-            <p role="alert" className="text-sm text-red-700">
-              {getApiErrorMessage(detailsError, "Unable to load report.")}
-            </p>
+            <ErrorState
+              compact
+              title="Unable to load report"
+              message={getApiErrorMessage(
+                detailsError,
+                "Unable to load report.",
+              )}
+              onRetry={() => void refetchDetails()}
+            />
           ) : reportDetails ? (
             <ReportDetails report={reportDetails} />
           ) : null}

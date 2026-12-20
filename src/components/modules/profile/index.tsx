@@ -11,7 +11,9 @@ import {
 } from "@/validations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
+import { ErrorState } from "@/components/states/error-state";
 
 interface ProfileModuleProps {
   role: Role;
@@ -45,7 +47,13 @@ const roleLabels: Record<Role, string> = {
 };
 
 export default function ProfileModule({ role }: ProfileModuleProps) {
-  const { data: userResponse, isPending, isError, error } = useGetMe();
+  const {
+    data: userResponse,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useGetMe();
   const updateProfile = useUpdateProfile();
   const uploadImage = useUploadProfileImage();
   const user = userResponse?.data;
@@ -167,8 +175,33 @@ export default function ProfileModule({ role }: ProfileModuleProps) {
 
   if (isPending) {
     return (
-      <section className="mx-auto max-w-4xl">
-        <p className="text-sm text-slate-500">Loading your profile…</p>
+      <section
+        aria-busy="true"
+        aria-label="Loading your profile"
+        className="mx-auto max-w-4xl space-y-6"
+      >
+        <Header />
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex flex-col gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
+            <Skeleton className="size-20 shrink-0 rounded-full" />
+            <div className="flex-1 space-y-2.5">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-4 w-64 max-w-full" />
+            </div>
+            <Skeleton className="h-9 w-32 rounded-lg" />
+          </div>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="space-y-2">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-10 w-full rounded-lg" />
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 flex justify-end">
+            <Skeleton className="h-9 w-32 rounded-lg" />
+          </div>
+        </div>
       </section>
     );
   }
@@ -177,12 +210,11 @@ export default function ProfileModule({ role }: ProfileModuleProps) {
     return (
       <section className="mx-auto max-w-4xl space-y-4">
         <Header />
-        <p
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          {getApiErrorMessage(error, "Unable to load your profile.")}
-        </p>
+        <ErrorState
+          title="Unable to load your profile"
+          message={getApiErrorMessage(error, "Unable to load your profile.")}
+          onRetry={() => void refetch()}
+        />
       </section>
     );
   }
