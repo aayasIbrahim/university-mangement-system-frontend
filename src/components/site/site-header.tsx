@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,20 +18,17 @@ import { Container } from "./container";
 import { Logo } from "./logo";
 
 const navigation = [
-  { label: "About", href: "#about" },
-  { label: "Academics", href: "#academics" },
-  { label: "Admissions", href: "#admissions" },
-  { label: "Campus Life", href: "#campus-life" },
-  { label: "News & Events", href: "#news" },
+  { label: "About", href: "/about" },
+  { label: "Academics", href: "/academics" },
+  { label: "Admissions", href: "/admissions" },
+  { label: "Campus Life", href: "/campus-life" },
+  { label: "News & Events", href: "/news" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-
-  const goToSection = (id: string) => {
-    setOpen(false);
-    window.location.hash = id;
-  };
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!open) {
@@ -71,8 +69,8 @@ export function SiteHeader() {
     <>
       <div className="hidden bg-primary text-primary-foreground lg:block">
         <Container className="flex h-9 items-center justify-between gap-6 text-[0.7rem] font-medium tracking-wide">
-          <a
-            href="#admissions"
+          <Link
+            href="/admissions"
             className="inline-flex items-center gap-2 text-primary-foreground/90 transition-colors hover:text-primary-foreground"
           >
             <span
@@ -81,7 +79,7 @@ export function SiteHeader() {
             />
             <span>Fall 2026 applications are open · Apply by March 15</span>
             <ArrowRight className="size-3" aria-hidden="true" />
-          </a>
+          </Link>
           <div className="flex items-center gap-6 text-primary-foreground/80">
             <Link
               href="/login"
@@ -116,27 +114,38 @@ export function SiteHeader() {
             aria-label="Primary navigation"
             className="hidden items-center gap-0.5 lg:flex"
           >
-            {navigation.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="relative whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform hover:text-foreground hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-              >
-                {item.label}
-              </a>
-            ))}
+            {navigation.map((item) => {
+              const active =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-primary after:transition-transform hover:text-foreground hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                    active
+                      ? "text-foreground after:scale-x-100"
+                      : "text-muted-foreground after:scale-x-0",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2">
-            <a
+            <Link
               href="/student"
               className="hidden items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex"
             >
               <UserRound className="size-4" aria-hidden="true" />
               Student Portal
-            </a>
-            <a
-              href="#apply"
+            </Link>
+            <Link
+              href="/apply"
               className={cn(
                 buttonVariants(),
                 "hidden h-9 gap-1.5 rounded-lg px-4 text-sm font-semibold shadow-sm shadow-primary/20 sm:inline-flex",
@@ -144,7 +153,7 @@ export function SiteHeader() {
             >
               Apply now
               <ArrowRight className="size-3.5" aria-hidden="true" />
-            </a>
+            </Link>
             <button
               type="button"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -179,26 +188,36 @@ export function SiteHeader() {
                   aria-label="Mobile navigation"
                   className="flex flex-col divide-y divide-border/70"
                 >
-                  {navigation.map((item) => (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      className="flex items-center justify-between py-3.5 text-base font-medium text-foreground transition-colors hover:text-primary"
-                    >
-                      {item.label}
-                      <ArrowRight
-                        className="size-4 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  ))}
+                  {navigation.map((item) => {
+                    const active =
+                      pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
+
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex items-center justify-between py-3.5 text-base font-medium transition-colors hover:text-primary",
+                          active ? "text-primary" : "text-foreground",
+                        )}
+                      >
+                        {item.label}
+                        <ArrowRight
+                          className="size-4 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    );
+                  })}
                 </nav>
 
                 <div className="mt-5 grid gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => goToSection("apply")}
+                  <Link
+                    href="/apply"
+                    onClick={() => setOpen(false)}
                     className={cn(
                       buttonVariants(),
                       "h-11 gap-2 rounded-lg px-5 text-sm font-semibold",
@@ -206,9 +225,10 @@ export function SiteHeader() {
                   >
                     Start your application
                     <ArrowRight className="size-4" aria-hidden="true" />
-                  </button>
-                  <a
-                    href="/student-portal"
+                  </Link>
+                  <Link
+                    href="/student"
+                    onClick={() => setOpen(false)}
                     className={cn(
                       buttonVariants({ variant: "outline" }),
                       "h-11 gap-2 rounded-lg border-border px-5 text-sm font-semibold",
@@ -216,9 +236,9 @@ export function SiteHeader() {
                   >
                     <UserRound className="size-4" aria-hidden="true" />
                     Student Portal
-                  </a>
+                  </Link>
                   <Link
-                    href="/admin/login"
+                    href="/login"
                     onClick={() => setOpen(false)}
                     className={cn(
                       buttonVariants({ variant: "outline" }),

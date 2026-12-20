@@ -1,4 +1,5 @@
 import { ArrowRight, Check, Mail, Phone } from "lucide-react";
+import Link from "next/link";
 import { Container } from "@/components/site/container";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,7 @@ export function Cta() {
             </div>
 
             <div className="flex flex-col gap-3">
-              <a
+              <Link
                 href="/apply"
                 className={cn(
                   buttonVariants(),
@@ -64,9 +65,9 @@ export function Cta() {
               >
                 Start your application
                 <ArrowRight className="size-4" aria-hidden="true" />
-              </a>
-              <a
-                href="mailto:admissions@crestmont.edu"
+              </Link>
+              <Link
+                href="/contact"
                 className={cn(
                   buttonVariants({ variant: "outline" }),
                   "h-12 gap-2 rounded-lg border-white/30 bg-transparent px-6 text-sm font-semibold text-primary-foreground hover:bg-white/10 hover:text-primary-foreground",
@@ -74,7 +75,7 @@ export function Cta() {
               >
                 <Mail className="size-4" aria-hidden="true" />
                 Request information
-              </a>
+              </Link>
               <p className="mt-1 flex items-center justify-center gap-2 text-xs text-primary-foreground/60">
                 <Phone className="size-3.5" aria-hidden="true" />
                 Questions?{" "}

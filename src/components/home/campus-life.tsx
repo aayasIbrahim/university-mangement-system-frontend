@@ -1,5 +1,6 @@
 import { ArrowRight, House, Trophy, Users } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/site/container";
 import { SectionHeading } from "@/components/site/section-heading";
 
@@ -75,8 +76,8 @@ export function CampusLife() {
           ))}
         </div>
 
-        <a
-          href="#apply"
+        <Link
+          href="/campus-life"
           className="group mt-10 inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-white/10"
         >
           Explore student life
@@ -84,7 +85,7 @@ export function CampusLife() {
             className="size-4 transition-transform group-hover:translate-x-0.5"
             aria-hidden="true"
           />
-        </a>
+        </Link>
       </Container>
     </section>
   );

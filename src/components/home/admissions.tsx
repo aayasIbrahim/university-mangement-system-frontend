@@ -5,6 +5,7 @@ import {
   FileText,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 import { Container } from "@/components/site/container";
 import { SectionHeading } from "@/components/site/section-heading";
 
@@ -16,7 +17,7 @@ const steps = [
     description:
       "Compare programs, connect with faculty, and picture where a Crestmont degree can take you.",
     linkLabel: "Browse programs",
-    href: "#academics",
+    href: "/academics",
   },
   {
     number: "02",
@@ -34,7 +35,7 @@ const steps = [
     description:
       "Book a campus tour, sit in on a class, or join a virtual session with current students.",
     linkLabel: "Book a visit",
-    href: "#contact",
+    href: "/contact#visit",
   },
 ];
 
@@ -54,7 +55,7 @@ export function Admissions() {
             title="Your journey starts here."
             description="We review every application holistically—your story, your curiosity, and what you'll bring to the community matter as much as your grades."
           />
-          <a
+          <Link
             href="/apply"
             className="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
           >
@@ -63,7 +64,7 @@ export function Admissions() {
               className="size-4 transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </a>
+          </Link>
         </div>
 
         <div className="mt-12 grid gap-5 lg:grid-cols-3">
@@ -91,7 +92,7 @@ export function Admissions() {
               <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                 {step.description}
               </p>
-              <a
+              <Link
                 href={step.href}
                 className="group/link mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary"
               >
@@ -100,7 +101,7 @@ export function Admissions() {
                   className="size-3.5 transition-transform group-hover/link:translate-x-0.5"
                   aria-hidden="true"
                 />
-              </a>
+              </Link>
             </div>
           ))}
         </div>

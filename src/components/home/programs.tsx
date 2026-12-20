@@ -8,6 +8,7 @@ import {
   Scale,
   Stethoscope,
 } from "lucide-react";
+import Link from "next/link";
 import { Container } from "@/components/site/container";
 import { SectionHeading } from "@/components/site/section-heading";
 
@@ -66,8 +67,8 @@ export function Programs() {
             title="Find the program that fits your ambition."
             description="Six schools. More than 180 pathways. Every one of them built around mentorship, hands-on learning, and the questions you want to answer."
           />
-          <a
-            href="#admissions"
+          <Link
+            href="/academics"
             className="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
           >
             View all programs
@@ -75,14 +76,14 @@ export function Programs() {
               className="size-4 transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </a>
+          </Link>
         </div>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {schools.map((school) => (
-            <a
+            <Link
               key={school.name}
-              href="#admissions"
+              href="/academics#schools"
               className="group flex flex-col rounded-2xl border border-border/70 bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               <div className="flex items-start justify-between">
@@ -107,7 +108,7 @@ export function Programs() {
               <p className="mt-5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 {school.programs} programs
               </p>
-            </a>
+            </Link>
           ))}
         </div>
       </Container>

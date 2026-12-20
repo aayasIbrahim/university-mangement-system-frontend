@@ -6,6 +6,7 @@ import {
   Users,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/site/container";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -27,8 +28,8 @@ export function Hero() {
 
       <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
         <div className="max-w-2xl">
-          <a
-            href="#admissions"
+          <Link
+            href="/admissions"
             className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
           >
             <span className="relative flex size-2" aria-hidden="true">
@@ -37,7 +38,7 @@ export function Hero() {
             </span>
             Fall 2026 admissions are open
             <ArrowRight className="size-3.5" aria-hidden="true" />
-          </a>
+          </Link>
 
           <h1 className="mt-6 font-heading text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-6xl lg:text-[4.15rem]">
             Where curiosity
@@ -51,7 +52,7 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a
+            <Link
               href="/apply"
               className={cn(
                 buttonVariants(),
@@ -60,16 +61,16 @@ export function Hero() {
             >
               Start your application
               <ArrowRight className="size-4" aria-hidden="true" />
-            </a>
-            <a
-              href="#academics"
+            </Link>
+            <Link
+              href="/academics"
               className={cn(
                 buttonVariants({ variant: "outline" }),
                 "h-12 gap-2 rounded-lg border-border px-6 text-sm font-semibold hover:bg-muted",
               )}
             >
               Explore programs
-            </a>
+            </Link>
           </div>
 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border/70 pt-6">
@@ -112,13 +113,13 @@ export function Hero() {
                   A place to belong
                 </p>
               </div>
-              <a
-                href="#campus-life"
+              <Link
+                href="/campus-life"
                 aria-label="Explore campus life"
                 className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-primary transition-transform hover:scale-105"
               >
                 <ArrowUpRight className="size-4" aria-hidden="true" />
-              </a>
+              </Link>
             </div>
           </div>
 

@@ -1,4 +1,5 @@
 import { Mail, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
 import { Container } from "./container";
 import { Logo } from "./logo";
 import { NewsletterForm } from "./newsletter-form";
@@ -7,42 +8,42 @@ const columns = [
   {
     title: "Academics",
     links: [
-      { label: "Undergraduate", href: "#academics" },
-      { label: "Graduate", href: "#academics" },
-      { label: "Online Programs", href: "#academics" },
-      { label: "Schools & Colleges", href: "#academics" },
-      { label: "Academic Calendar", href: "#admissions" },
+      { label: "Undergraduate", href: "/academics" },
+      { label: "Graduate", href: "/academics" },
+      { label: "Online Programs", href: "/academics" },
+      { label: "Schools & Colleges", href: "/academics#schools" },
+      { label: "Academic Calendar", href: "/academics#calendar" },
     ],
   },
   {
     title: "Admissions",
     links: [
-      { label: "How to Apply", href: "#admissions" },
-      { label: "Tuition & Aid", href: "#admissions" },
-      { label: "Visit Campus", href: "#campus-life" },
-      { label: "International Students", href: "#admissions" },
-      { label: "Admitted Students", href: "#admissions" },
+      { label: "How to Apply", href: "/admissions" },
+      { label: "Tuition & Aid", href: "/admissions#tuition-aid" },
+      { label: "Visit Campus", href: "/contact#visit" },
+      { label: "International Students", href: "/admissions#international" },
+      { label: "Admitted Students", href: "/admissions" },
     ],
   },
   {
     title: "Campus",
     links: [
-      { label: "About Crestmont", href: "#about" },
-      { label: "Leadership", href: "#about" },
-      { label: "Campus Life", href: "#campus-life" },
-      { label: "News & Events", href: "#news" },
-      { label: "Athletics", href: "#campus-life" },
+      { label: "About Crestmont", href: "/about" },
+      { label: "Leadership", href: "/about#leadership" },
+      { label: "Campus Life", href: "/campus-life" },
+      { label: "News & Events", href: "/news" },
+      { label: "Athletics", href: "/campus-life#athletics" },
     ],
   },
   {
     title: "Resources",
     links: [
-      { label: "Student Portal", href: "/student-portal" },
-      { label: "Admin Portal", href: "/admin/login" },
-      { label: "Library", href: "#academics" },
-      { label: "IT Support", href: "#contact" },
-      { label: "Career Services", href: "#about" },
-      { label: "Accessibility", href: "#contact" },
+      { label: "Student Portal", href: "/student" },
+      { label: "Admin Portal", href: "/login" },
+      { label: "Library", href: "/academics" },
+      { label: "IT Support", href: "/contact" },
+      { label: "Career Services", href: "/academics" },
+      { label: "Accessibility", href: "/contact" },
     ],
   },
 ] as const;
@@ -172,12 +173,12 @@ export function SiteFooter() {
               <ul className="mt-4 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <a
+                    <Link
                       href={link.href}
                       className="text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -196,30 +197,30 @@ export function SiteFooter() {
         <Container className="flex flex-col gap-3 py-6 text-xs text-primary-foreground/55 md:flex-row md:items-center md:justify-between">
           <p>© 2026 Crestmont University. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <a
-              href="#top"
+            <Link
+              href="/privacy"
               className="transition-colors hover:text-primary-foreground"
             >
               Privacy Policy
-            </a>
-            <a
-              href="#top"
+            </Link>
+            <Link
+              href="/terms"
               className="transition-colors hover:text-primary-foreground"
             >
               Terms of Use
-            </a>
-            <a
-              href="#contact"
+            </Link>
+            <Link
+              href="/contact"
               className="transition-colors hover:text-primary-foreground"
             >
               Accessibility
-            </a>
-            <a
-              href="#top"
+            </Link>
+            <Link
+              href="/sitemap"
               className="transition-colors hover:text-primary-foreground"
             >
               Sitemap
-            </a>
+            </Link>
           </div>
         </Container>
       </div>

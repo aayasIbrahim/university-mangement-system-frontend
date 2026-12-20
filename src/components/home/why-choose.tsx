@@ -6,6 +6,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/site/container";
 import { SectionHeading } from "@/components/site/section-heading";
 
@@ -105,8 +106,8 @@ export function WhyChoose() {
             ))}
           </ul>
 
-          <a
-            href="#admissions"
+          <Link
+            href="/about"
             className="group mt-9 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
           >
             Discover the Crestmont experience
@@ -114,7 +115,7 @@ export function WhyChoose() {
               className="size-4 transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </a>
+          </Link>
         </div>
       </Container>
     </section>
