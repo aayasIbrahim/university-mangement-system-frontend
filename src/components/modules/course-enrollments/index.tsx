@@ -4,6 +4,7 @@ import { Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { CourseEnrollment, Section } from "@/types";
 import {
+  parsePageParam,
   useDropEnrolledCourse,
   useEnrollInCourse,
   useGetAllBatches,
@@ -14,6 +15,7 @@ import {
   useGetMyCourses,
   useGetMyEnrollments,
   useUpdateEnrollmentMarks,
+  useUrlState,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type {
@@ -125,18 +127,25 @@ function getStudentRows(value: unknown): EnrollmentStudentOption[] {
   });
 }
 
+const ENROLLMENTS_URL_DEFAULTS = { page: "1", search: "" };
+
 export default function CourseEnrollmentsModule({
   mode,
 }: CourseEnrollmentsModuleProps) {
   const permissions = permissionsByMode[mode];
   const isStudent = mode === "student";
+  const [urlState, setUrlState] = useUrlState(ENROLLMENTS_URL_DEFAULTS);
+  const page = parsePageParam(urlState.page);
+  const searchTerm = urlState.search;
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const [selectedBatchId, setSelectedBatchId] = useState("");
   const [editingEnrollment, setEditingEnrollment] =
     useState<CourseEnrollment | null>(null);
-  const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchInput, setSearchInput] = useState(searchTerm);
+
+  useEffect(() => {
+    setSearchInput(searchTerm);
+  }, [searchTerm]);
 
   const {
     data: myEnrollmentsResponse,
@@ -241,8 +250,10 @@ export default function CourseEnrollmentsModule({
   const totalPages = Math.max(myCoursesResponse?.meta.totalPages ?? 1, 1);
 
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    if (isStudent && !areMyCoursesPending && page > totalPages) {
+      setUrlState({ page: totalPages });
+    }
+  }, [areMyCoursesPending, isStudent, page, setUrlState, totalPages]);
 
   const handleEnroll = async (payload: EnrollInCoursePayload) => {
     await enrollCourse.mutateAsync(payload);
@@ -325,8 +336,7 @@ export default function CourseEnrollmentsModule({
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            setPage(1);
-            setSearchTerm(searchInput.trim());
+            setUrlState({ page: null, search: searchInput.trim() });
           }}
           className="flex max-w-lg gap-2"
         >
@@ -363,7 +373,11 @@ export default function CourseEnrollmentsModule({
           <TablePagination
             totalPages={totalPages}
             page={page}
-            handlePageChange={setPage}
+            handlePageChange={(nextPage) =>
+              setUrlState({
+                page: typeof nextPage === "function" ? nextPage(page) : nextPage,
+              })
+            }
           />
         </div>
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type {
   AttendanceRecord,
   AttendanceStatus,
@@ -13,6 +13,7 @@ import {
   useGetStudentAttendance,
   useMarkSessionAttendance,
   useUpdateAttendance,
+  useUrlState,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ const workspaceLabels: Record<AttendanceModuleMode, string> = {
 };
 
 const uuidSchema = z.string().uuid("Enter a valid UUID.");
+const ATTENDANCE_URL_DEFAULTS = { session: "", student: "" };
 
 const isEnrolled = (enrollment: CourseEnrollment) =>
   enrollment.status === undefined || enrollment.status === "ENROLLED";
@@ -92,13 +94,26 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
   }
   const markableEnrollments = enrollments.filter(isEnrolled);
 
-  const [sessionIdInput, setSessionIdInput] = useState("");
-  const [sessionQueryId, setSessionQueryId] = useState("");
+  const [urlState, setUrlState] = useUrlState(ATTENDANCE_URL_DEFAULTS);
+  const sessionQueryId = uuidSchema.safeParse(urlState.session).success
+    ? urlState.session
+    : "";
+  const studentQueryId = uuidSchema.safeParse(urlState.student).success
+    ? urlState.student
+    : "";
+  const [sessionIdInput, setSessionIdInput] = useState(sessionQueryId);
   const [sessionIdError, setSessionIdError] = useState("");
   const [selectedSectionId, setSelectedSectionId] = useState("");
-  const [studentIdInput, setStudentIdInput] = useState("");
-  const [studentQueryId, setStudentQueryId] = useState("");
+  const [studentIdInput, setStudentIdInput] = useState(studentQueryId);
   const [studentIdError, setStudentIdError] = useState("");
+
+  useEffect(() => {
+    setSessionIdInput(sessionQueryId);
+  }, [sessionQueryId]);
+
+  useEffect(() => {
+    setStudentIdInput(studentQueryId);
+  }, [studentQueryId]);
 
   const {
     data: sessionResponse,
@@ -131,7 +146,7 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
       return;
     }
     setSessionIdError("");
-    setSessionQueryId(parsed.data);
+    setUrlState({ session: parsed.data });
   };
 
   const searchStudent = (event: React.FormEvent<HTMLFormElement>) => {
@@ -142,7 +157,7 @@ export default function AttendanceModule({ mode }: AttendanceModuleProps) {
       return;
     }
     setStudentIdError("");
-    setStudentQueryId(parsed.data);
+    setUrlState({ student: parsed.data });
   };
 
   const handleMarkAttendance = async (

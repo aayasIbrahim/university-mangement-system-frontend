@@ -2,7 +2,13 @@
 
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useGetAdminUsers, useGetMe, useUpdateAdminUserRole } from "@/hooks";
+import {
+  parsePageParam,
+  useGetAdminUsers,
+  useGetMe,
+  useUpdateAdminUserRole,
+  useUrlState,
+} from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { AdminUser, Role, UserStatus } from "@/types";
 import { Role as UserRoles, UserStatus as UserStatuses } from "@/types";
@@ -25,13 +31,31 @@ import { toast } from "@/components/ui/toast";
 const fullName = (user: AdminUser) =>
   [user.firstName, user.middleName, user.lastName].filter(Boolean).join(" ");
 
+const ADMIN_USERS_URL_DEFAULTS = {
+  page: "1",
+  search: "",
+  role: "",
+  status: "",
+};
+
+const isRole = (value: string): value is Role =>
+  (Object.values(UserRoles) as string[]).includes(value);
+
+const isUserStatus = (value: string): value is UserStatus =>
+  (Object.values(UserStatuses) as string[]).includes(value);
+
 export default function AdminUsersModule() {
-  const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [roleFilter, setRoleFilter] = useState<Role | "">("");
-  const [statusFilter, setStatusFilter] = useState<UserStatus | "">("");
+  const [urlState, setUrlState] = useUrlState(ADMIN_USERS_URL_DEFAULTS);
+  const page = parsePageParam(urlState.page);
+  const searchTerm = urlState.search;
+  const roleFilter = isRole(urlState.role) ? urlState.role : "";
+  const statusFilter = isUserStatus(urlState.status) ? urlState.status : "";
+  const [searchInput, setSearchInput] = useState(searchTerm);
   const [roleDrafts, setRoleDrafts] = useState<Record<string, Role>>({});
+
+  useEffect(() => {
+    setSearchInput(searchTerm);
+  }, [searchTerm]);
 
   const query: ListUsersQuery = {
     page,
@@ -55,8 +79,10 @@ export default function AdminUsersModule() {
   const currentUserId = currentUserResponse?.data?.id;
 
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    if (!isPending && page > totalPages) {
+      setUrlState({ page: totalPages });
+    }
+  }, [isPending, page, setUrlState, totalPages]);
 
   const handleUpdateRole = async (user: AdminUser) => {
     const role = roleDrafts[user.id] ?? user.role;
@@ -102,8 +128,7 @@ export default function AdminUsersModule() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            setPage(1);
-            setSearchTerm(searchInput.trim());
+            setUrlState({ page: null, search: searchInput.trim() });
           }}
           className="flex max-w-lg flex-1 gap-2"
         >
@@ -128,8 +153,10 @@ export default function AdminUsersModule() {
           ]}
           placeholder="All roles"
           onValueChange={(value) => {
-            setPage(1);
-            setRoleFilter(value === "ALL" ? "" : (value as Role));
+            setUrlState({
+              page: null,
+              role: value === "ALL" ? "" : (value as Role),
+            });
           }}
           aria-label="Filter by role"
           triggerClassName="h-10 w-full lg:w-48"
@@ -145,8 +172,10 @@ export default function AdminUsersModule() {
           ]}
           placeholder="All statuses"
           onValueChange={(value) => {
-            setPage(1);
-            setStatusFilter(value === "ALL" ? "" : (value as UserStatus));
+            setUrlState({
+              page: null,
+              status: value === "ALL" ? "" : (value as UserStatus),
+            });
           }}
           aria-label="Filter by account status"
           triggerClassName="h-10 w-full lg:w-44"
@@ -282,7 +311,7 @@ export default function AdminUsersModule() {
             type="button"
             variant="outline"
             disabled={page <= 1 || isPending}
-            onClick={() => setPage((current) => current - 1)}
+            onClick={() => setUrlState({ page: page - 1 })}
           >
             Previous
           </Button>
@@ -290,7 +319,7 @@ export default function AdminUsersModule() {
             type="button"
             variant="outline"
             disabled={page >= totalPages || isPending}
-            onClick={() => setPage((current) => current + 1)}
+            onClick={() => setUrlState({ page: page + 1 })}
           >
             Next
           </Button>

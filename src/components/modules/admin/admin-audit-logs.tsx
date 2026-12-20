@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useGetAdminAuditLogs } from "@/hooks";
+import { parsePageParam, useGetAdminAuditLogs, useUrlState } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { AuditLog } from "@/types";
 import type { ListAuditLogsQuery } from "@/validations";
@@ -30,24 +30,36 @@ function jsonLabel(value: unknown) {
   return JSON.stringify(value, null, 2) ?? "—";
 }
 
+const ADMIN_AUDIT_LOGS_URL_DEFAULTS = {
+  page: "1",
+  action: "",
+  entity: "",
+  entityId: "",
+};
+
 export default function AdminAuditLogsModule() {
-  const [page, setPage] = useState(1);
-  const [actionInput, setActionInput] = useState("");
-  const [entityInput, setEntityInput] = useState("");
-  const [entityIdInput, setEntityIdInput] = useState("");
-  const [filters, setFilters] = useState({
-    action: "",
-    entity: "",
-    entityId: "",
-  });
+  const [urlState, setUrlState] = useUrlState(ADMIN_AUDIT_LOGS_URL_DEFAULTS);
+  const page = parsePageParam(urlState.page);
+  const actionFilter = urlState.action;
+  const entityFilter = urlState.entity;
+  const entityIdFilter = urlState.entityId;
+  const [actionInput, setActionInput] = useState(actionFilter);
+  const [entityInput, setEntityInput] = useState(entityFilter);
+  const [entityIdInput, setEntityIdInput] = useState(entityIdFilter);
   const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
+
+  useEffect(() => {
+    setActionInput(actionFilter);
+    setEntityInput(entityFilter);
+    setEntityIdInput(entityIdFilter);
+  }, [actionFilter, entityFilter, entityIdFilter]);
 
   const query: ListAuditLogsQuery = {
     page,
     limit: 20,
-    ...(filters.action ? { action: filters.action } : {}),
-    ...(filters.entity ? { entity: filters.entity } : {}),
-    ...(filters.entityId ? { entityId: filters.entityId } : {}),
+    ...(actionFilter ? { action: actionFilter } : {}),
+    ...(entityFilter ? { entity: entityFilter } : {}),
+    ...(entityIdFilter ? { entityId: entityIdFilter } : {}),
   };
   const {
     data: logsResponse,
@@ -61,8 +73,10 @@ export default function AdminAuditLogsModule() {
   const totalPages = Math.max(logsResponse?.meta.totalPages ?? 1, 1);
 
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    if (!isPending && page > totalPages) {
+      setUrlState({ page: totalPages });
+    }
+  }, [isPending, page, setUrlState, totalPages]);
 
   return (
     <section className="mx-auto max-w-6xl space-y-6">
@@ -82,8 +96,8 @@ export default function AdminAuditLogsModule() {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          setPage(1);
-          setFilters({
+          setUrlState({
+            page: null,
             action: actionInput.trim(),
             entity: entityInput.trim(),
             entityId: entityIdInput.trim(),
@@ -202,7 +216,7 @@ export default function AdminAuditLogsModule() {
             type="button"
             variant="outline"
             disabled={page <= 1 || isPending}
-            onClick={() => setPage((current) => current - 1)}
+            onClick={() => setUrlState({ page: page - 1 })}
           >
             Previous
           </Button>
@@ -210,7 +224,7 @@ export default function AdminAuditLogsModule() {
             type="button"
             variant="outline"
             disabled={page >= totalPages || isPending}
-            onClick={() => setPage((current) => current + 1)}
+            onClick={() => setUrlState({ page: page + 1 })}
           >
             Next
           </Button>

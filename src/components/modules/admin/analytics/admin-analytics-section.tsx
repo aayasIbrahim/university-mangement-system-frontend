@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useGetAdminAnalytics } from "@/hooks";
+import { useGetAdminAnalytics, useUrlState } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { AdminAnalytics, AnalyticsPeriod } from "@/types";
 import { ErrorState } from "@/components/states/error-state";
@@ -29,8 +28,15 @@ function isAnalyticsPeriod(value: string): value is AnalyticsPeriod {
   return periodOptions.some((option) => option.value === value);
 }
 
+const ANALYTICS_URL_DEFAULTS = { period: "30d" };
+
 export default function AdminAnalyticsSection() {
-  const [period, setPeriod] = useState<AnalyticsPeriod>("30d");
+  const [urlState, setUrlState] = useUrlState(ANALYTICS_URL_DEFAULTS);
+  const period: AnalyticsPeriod = isAnalyticsPeriod(urlState.period)
+    ? urlState.period
+    : "30d";
+  const setPeriod = (nextPeriod: AnalyticsPeriod) =>
+    setUrlState({ period: nextPeriod });
   const {
     data: response,
     isPending,

@@ -4,11 +4,13 @@ import { Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Semester } from "@/types";
 import {
+  parsePageParam,
   useCreateSemester,
   useDeleteSemester,
   useGetAllSemesters,
   useGetSingleSemester,
   useUpdateSemester,
+  useUrlState,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { ErrorState } from "@/components/states/error-state";
@@ -65,11 +67,18 @@ const workspaceLabels: Record<SemestersModuleMode, string> = {
 
 const formatDate = (date: string) => new Date(date).toLocaleDateString();
 
+const SEMESTERS_URL_DEFAULTS = { page: "1", search: "" };
+
 export default function SemestersModule({ mode }: SemestersModuleProps) {
   const permissions = permissionsByMode[mode];
-  const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [urlState, setUrlState] = useUrlState(SEMESTERS_URL_DEFAULTS);
+  const page = parsePageParam(urlState.page);
+  const searchTerm = urlState.search;
+  const [searchInput, setSearchInput] = useState(searchTerm);
+
+  useEffect(() => {
+    setSearchInput(searchTerm);
+  }, [searchTerm]);
   const {
     data: semestersResponse,
     isPending,
@@ -103,8 +112,10 @@ export default function SemestersModule({ mode }: SemestersModuleProps) {
   const totalPages = Math.max(semestersResponse?.meta.totalPages ?? 1, 1);
 
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    if (!isPending && page > totalPages) {
+      setUrlState({ page: totalPages });
+    }
+  }, [isPending, page, setUrlState, totalPages]);
 
   const handleCreate = async (payload: CreateSemesterPayload) => {
     await createSemester.mutateAsync(payload);
@@ -194,8 +205,7 @@ export default function SemestersModule({ mode }: SemestersModuleProps) {
         className="flex max-w-lg gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          setPage(1);
-          setSearchTerm(searchInput.trim());
+          setUrlState({ page: null, search: searchInput.trim() });
         }}
       >
         <Input
@@ -236,7 +246,7 @@ export default function SemestersModule({ mode }: SemestersModuleProps) {
             type="button"
             variant="outline"
             disabled={page <= 1 || isPending}
-            onClick={() => setPage((currentPage) => currentPage - 1)}
+            onClick={() => setUrlState({ page: page - 1 })}
           >
             Previous
           </Button>
@@ -244,7 +254,7 @@ export default function SemestersModule({ mode }: SemestersModuleProps) {
             type="button"
             variant="outline"
             disabled={page >= totalPages || isPending}
-            onClick={() => setPage((currentPage) => currentPage + 1)}
+            onClick={() => setUrlState({ page: page + 1 })}
           >
             Next
           </Button>

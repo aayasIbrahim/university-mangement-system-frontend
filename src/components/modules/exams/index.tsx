@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Course, Exam, ExamListQuery, ExamMark, Section } from "@/types";
 import { ExamStatus, ExamType } from "@/types";
 import {
+  parsePageParam,
   useCreateExam,
   useDeleteExam,
   useGetAllCourses,
@@ -16,6 +17,7 @@ import {
   useGetSingleExam,
   useSubmitExamMarks,
   useUpdateExam,
+  useUrlState,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { ErrorState } from "@/components/states/error-state";
@@ -111,26 +113,42 @@ const descriptions: Record<ExamsModuleMode, string> = {
 const formatExamDate = (date: string) =>
   new Date(date).toLocaleDateString();
 
+const EXAMS_URL_DEFAULTS = {
+  page: "1",
+  search: "",
+  type: "",
+  status: "",
+};
+
+const isExamType = (value: string): value is ExamType =>
+  (Object.values(ExamType) as string[]).includes(value);
+
+const isExamStatus = (value: string): value is ExamStatus =>
+  (Object.values(ExamStatus) as string[]).includes(value);
+
 export default function ExamsModule({ mode }: ExamsModuleProps) {
   const permissions = permissionsByMode[mode];
-  const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [typeFilter, setTypeFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [urlState, setUrlState] = useUrlState(EXAMS_URL_DEFAULTS);
+  const page = parsePageParam(urlState.page);
+  const searchTerm = urlState.search;
+  const typeFilter = isExamType(urlState.type) ? urlState.type : "";
+  const statusFilter = isExamStatus(urlState.status) ? urlState.status : "";
+  const [searchInput, setSearchInput] = useState(searchTerm);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingExam, setEditingExam] = useState<Exam | null>(null);
   const [viewingExamId, setViewingExamId] = useState<string | null>(null);
   const [markingExam, setMarkingExam] = useState<Exam | null>(null);
 
+  useEffect(() => {
+    setSearchInput(searchTerm);
+  }, [searchTerm]);
+
   const query: ExamListQuery = {
     page,
     limit: 20,
     ...(searchTerm ? { searchTerm } : {}),
-    ...(typeFilter ? { type: typeFilter as ExamListQuery["type"] } : {}),
-    ...(statusFilter
-      ? { status: statusFilter as ExamListQuery["status"] }
-      : {}),
+    ...(typeFilter ? { type: typeFilter } : {}),
+    ...(statusFilter ? { status: statusFilter } : {}),
   };
   const {
     data: examsResponse,
@@ -227,8 +245,10 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
     .join(" ");
 
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    if (!isPending && page > totalPages) {
+      setUrlState({ page: totalPages });
+    }
+  }, [isPending, page, setUrlState, totalPages]);
 
   const instructorOwnsExam = (exam: Exam) =>
     mode !== "instructor" || exam.instructor?.userId === currentUserId;
@@ -303,8 +323,7 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
 
   const setSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setPage(1);
-    setSearchTerm(searchInput.trim());
+    setUrlState({ page: null, search: searchInput.trim() });
   };
 
   return (
@@ -356,8 +375,10 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
           ]}
           placeholder="All exam types"
           onValueChange={(value) => {
-            setPage(1);
-            setTypeFilter(value === "ALL" ? "" : value);
+            setUrlState({
+              page: null,
+              type: value === "ALL" ? "" : value,
+            });
           }}
           aria-label="Filter by exam type"
           triggerClassName="h-10 w-full lg:w-48"
@@ -373,8 +394,10 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
           ]}
           placeholder="All statuses"
           onValueChange={(value) => {
-            setPage(1);
-            setStatusFilter(value === "ALL" ? "" : value);
+            setUrlState({
+              page: null,
+              status: value === "ALL" ? "" : value,
+            });
           }}
           aria-label="Filter by exam status"
           triggerClassName="h-10 w-full lg:w-44"
@@ -410,7 +433,7 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
             type="button"
             variant="outline"
             disabled={page <= 1 || isPending}
-            onClick={() => setPage((current) => current - 1)}
+            onClick={() => setUrlState({ page: page - 1 })}
           >
             Previous
           </Button>
@@ -418,7 +441,7 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
             type="button"
             variant="outline"
             disabled={page >= totalPages || isPending}
-            onClick={() => setPage((current) => current + 1)}
+            onClick={() => setUrlState({ page: page + 1 })}
           >
             Next
           </Button>

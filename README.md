@@ -139,4 +139,4 @@ The success page does not mark an invoice as paid; the backend Stripe webhook re
 
 URL state sync — সব searchable/filterable/paginated list-এ page, search ও filters URL query params-এ রাখা, যাতে refresh/bookmark করলেও state থাকে।
 
-Loading/error handling — loading.tsx, error.tsx, not-found.tsx এবং data-fetching page-গুলোর উপযুক্ত skeleton/error states যোগ করা।
+

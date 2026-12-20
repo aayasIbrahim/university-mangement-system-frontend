@@ -3,10 +3,12 @@
 import { Check, Download, Eye, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
+  parsePageParam,
   useApproveStudentApplication,
   useGetStudentApplications,
   useGetStudentApplicationResume,
   useRejectStudentApplication,
+  useUrlState,
 } from "@/hooks";
 import type { StudentApplicationQuery } from "@/api/studentApplication.api";
 import { getApiErrorMessage } from "@/lib/api-error";
@@ -391,20 +393,42 @@ function statusClass(status: string) {
   return "bg-slate-100 text-slate-700";
 }
 
+const STUDENT_APPLICATIONS_URL_DEFAULTS = {
+  page: "1",
+  search: "",
+  status: "",
+};
+
+const isApplicationStatus = (
+  value: string,
+): value is ApplicationStatusFilter =>
+  value === "" ||
+  value === "PENDING" ||
+  value === "APPROVED" ||
+  value === "REJECTED";
+
 export default function StudentApplicationsModule({
   mode,
 }: StudentApplicationModuleProps) {
-  const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] =
-    useState<ApplicationStatusFilter>("");
+  const [urlState, setUrlState] = useUrlState(
+    STUDENT_APPLICATIONS_URL_DEFAULTS,
+  );
+  const page = parsePageParam(urlState.page);
+  const searchTerm = urlState.search;
+  const statusFilter = isApplicationStatus(urlState.status)
+    ? urlState.status
+    : "";
+  const [searchInput, setSearchInput] = useState(searchTerm);
   const [selectedApplication, setSelectedApplication] =
     useState<ApplicationRecord | null>(null);
   const [rejectingApplication, setRejectingApplication] =
     useState<ApplicationRecord | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [rejectError, setRejectError] = useState("");
+
+  useEffect(() => {
+    setSearchInput(searchTerm);
+  }, [searchTerm]);
 
   const query: StudentApplicationQuery = {
     page,
@@ -429,8 +453,10 @@ export default function StudentApplicationsModule({
   const totalPages = result.totalPages;
 
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    if (!isPending && page > totalPages) {
+      setUrlState({ page: totalPages });
+    }
+  }, [isPending, page, setUrlState, totalPages]);
 
   const handleApprove = async (application: ApplicationRecord) => {
     if (
@@ -516,8 +542,7 @@ export default function StudentApplicationsModule({
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            setPage(1);
-            setSearchTerm(searchInput.trim());
+            setUrlState({ page: null, search: searchInput.trim() });
           }}
           className="flex max-w-lg flex-1 gap-2"
         >
@@ -545,10 +570,10 @@ export default function StudentApplicationsModule({
           ]}
           placeholder="All statuses"
           onValueChange={(value) => {
-            setPage(1);
-            setStatusFilter(
-              value === "ALL" ? "" : (value as ApplicationStatusFilter),
-            );
+            setUrlState({
+              page: null,
+              status: value === "ALL" ? "" : (value as ApplicationStatusFilter),
+            });
           }}
           aria-label="Filter applications by status"
           triggerClassName="h-10 w-full sm:w-48"
@@ -682,7 +707,7 @@ export default function StudentApplicationsModule({
             type="button"
             variant="outline"
             disabled={page <= 1 || isPending}
-            onClick={() => setPage((current) => current - 1)}
+            onClick={() => setUrlState({ page: page - 1 })}
           >
             Previous
           </Button>
@@ -690,7 +715,7 @@ export default function StudentApplicationsModule({
             type="button"
             variant="outline"
             disabled={page >= totalPages || isPending}
-            onClick={() => setPage((current) => current + 1)}
+            onClick={() => setUrlState({ page: page + 1 })}
           >
             Next
           </Button>

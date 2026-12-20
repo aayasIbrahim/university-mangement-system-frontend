@@ -20,6 +20,7 @@ import {
   useGetAllDepartments,
   useGetAllPrograms,
   useGetAllSemesters,
+  useUrlState,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { ErrorState } from "@/components/states/error-state";
@@ -80,10 +81,13 @@ const statusClassNames = {
   [AcademicReportStatus.FAILED]: "bg-red-50 text-red-700",
 } as const;
 
+const ACADEMIC_REPORTS_URL_DEFAULTS = { semester: "" };
+
 export default function AcademicReportsModule({
   mode,
 }: AcademicReportsModuleProps) {
-  const [semesterFilter, setSemesterFilter] = useState("");
+  const [urlState, setUrlState] = useUrlState(ACADEMIC_REPORTS_URL_DEFAULTS);
+  const semesterFilter = urlState.semester;
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [viewingReportId, setViewingReportId] = useState("");
   const [semesterId, setSemesterId] = useState("");
@@ -249,7 +253,7 @@ export default function AcademicReportsModule({
           ]}
           placeholder="All semesters"
           onValueChange={(value) =>
-            setSemesterFilter(value === "ALL" ? "" : value)
+            setUrlState({ semester: value === "ALL" ? "" : value })
           }
           disabled={areSemestersPending || areSemestersError}
         />

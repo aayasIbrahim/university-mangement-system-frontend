@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Batch } from "@/types";
 import {
+  parsePageParam,
   useCreateBatch,
   useDeleteBatch,
   useGetAllBatches,
@@ -11,6 +12,7 @@ import {
   useGraduateBatch,
   usePromoteBatch,
   useUpdateBatch,
+  useUrlState,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type {
@@ -64,9 +66,12 @@ const workspaceLabels: Record<BatchesModuleMode, string> = {
   departmentAdmin: "Department admin workspace",
 };
 
+const BATCHES_URL_DEFAULTS = { page: "1" };
+
 export default function BatchesModule({ mode }: BatchesModuleProps) {
   const permissions = permissionsByMode[mode];
-  const [page, setPage] = useState(1);
+  const [urlState, setUrlState] = useUrlState(BATCHES_URL_DEFAULTS);
+  const page = parsePageParam(urlState.page);
   const {
     data: batchesResponse,
     isPending,
@@ -94,8 +99,10 @@ export default function BatchesModule({ mode }: BatchesModuleProps) {
   const totalPages = Math.max(batchesResponse?.meta.totalPages ?? 1, 1);
 
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    if (!isPending && page > totalPages) {
+      setUrlState({ page: totalPages });
+    }
+  }, [isPending, page, setUrlState, totalPages]);
 
   const handleCreate = async (payload: CreateBatchPayload) => {
     await createBatch.mutateAsync(payload);
@@ -247,7 +254,7 @@ export default function BatchesModule({ mode }: BatchesModuleProps) {
             type="button"
             variant="outline"
             disabled={page <= 1 || isPending}
-            onClick={() => setPage((currentPage) => currentPage - 1)}
+            onClick={() => setUrlState({ page: page - 1 })}
           >
             Previous
           </Button>
@@ -255,7 +262,7 @@ export default function BatchesModule({ mode }: BatchesModuleProps) {
             type="button"
             variant="outline"
             disabled={page >= totalPages || isPending}
-            onClick={() => setPage((currentPage) => currentPage + 1)}
+            onClick={() => setUrlState({ page: page + 1 })}
           >
             Next
           </Button>

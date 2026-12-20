@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Batch, Semester, Transcript, TranscriptStatus } from "@/types";
 import { TranscriptStatus as TranscriptStatuses } from "@/types";
 import {
+  parsePageParam,
   useGenerateTranscript,
   useGetAllBatches,
   useGetAllSemesters,
@@ -13,6 +14,7 @@ import {
   useGetMyTranscripts,
   useGetSingleTranscript,
   usePublishTranscript,
+  useUrlState,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { ErrorState } from "@/components/states/error-state";
@@ -139,13 +141,25 @@ function studentLabel(transcript: Transcript) {
   );
 }
 
+const TRANSCRIPTS_URL_DEFAULTS = {
+  page: "1",
+  search: "",
+  status: "",
+};
+
+const isTranscriptStatus = (value: string): value is TranscriptStatus =>
+  (Object.values(TranscriptStatuses) as string[]).includes(value);
+
 export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
   const permissions = permissionsByMode[mode];
   const isStudent = mode === "student";
-  const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<TranscriptStatus | "">("");
+  const [urlState, setUrlState] = useUrlState(TRANSCRIPTS_URL_DEFAULTS);
+  const page = parsePageParam(urlState.page);
+  const searchTerm = urlState.search;
+  const statusFilter = isTranscriptStatus(urlState.status)
+    ? urlState.status
+    : "";
+  const [searchInput, setSearchInput] = useState(searchTerm);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [selectedBatchId, setSelectedBatchId] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
@@ -153,6 +167,10 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
   const [viewingTranscriptId, setViewingTranscriptId] = useState<string | null>(
     null,
   );
+
+  useEffect(() => {
+    setSearchInput(searchTerm);
+  }, [searchTerm]);
 
   const query: TranscriptQuery = {
     page,
@@ -238,8 +256,10 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
     .join(" ");
 
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    if (!isPending && page > totalPages) {
+      setUrlState({ page: totalPages });
+    }
+  }, [isPending, page, setUrlState, totalPages]);
 
   const handleGenerate = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -271,7 +291,7 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
       setSelectedBatchId("");
       setSelectedStudentId("");
       setSelectedSemesterId("");
-      setPage(1);
+      setUrlState({ page: null });
     } catch (requestError) {
       toast.add({
         title: "Unable to generate transcript",
@@ -340,8 +360,7 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            setPage(1);
-            setSearchTerm(searchInput.trim());
+            setUrlState({ page: null, search: searchInput.trim() });
           }}
           className="flex max-w-lg flex-1 gap-2"
         >
@@ -366,10 +385,10 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
           ]}
           placeholder="All statuses"
           onValueChange={(value) => {
-            setPage(1);
-            setStatusFilter(
-              value === "ALL" ? "" : (value as TranscriptStatus),
-            );
+            setUrlState({
+              page: null,
+              status: value === "ALL" ? "" : (value as TranscriptStatus),
+            });
           }}
           aria-label="Filter transcripts by status"
           triggerClassName="h-10 w-full sm:w-44"
@@ -401,7 +420,7 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
             type="button"
             variant="outline"
             disabled={page <= 1 || isPending}
-            onClick={() => setPage((current) => current - 1)}
+            onClick={() => setUrlState({ page: page - 1 })}
           >
             Previous
           </Button>
@@ -409,7 +428,7 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
             type="button"
             variant="outline"
             disabled={page >= totalPages || isPending}
-            onClick={() => setPage((current) => current + 1)}
+            onClick={() => setUrlState({ page: page + 1 })}
           >
             Next
           </Button>

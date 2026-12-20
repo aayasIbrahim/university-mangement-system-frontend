@@ -4,6 +4,7 @@ import { Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Course, Section, Semester } from "@/types";
 import {
+  parsePageParam,
   useCreateSection,
   useDeleteSection,
   useGetAllCourses,
@@ -11,6 +12,7 @@ import {
   useGetAllSemesters,
   useGetSingleSection,
   useUpdateSection,
+  useUrlState,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { ErrorState } from "@/components/states/error-state";
@@ -64,11 +66,18 @@ const workspaceLabels: Record<SectionsModuleMode, string> = {
 
 const formatDate = (date: string) => new Date(date).toLocaleDateString();
 
+const SECTIONS_URL_DEFAULTS = { page: "1", search: "" };
+
 export default function SectionsModule({ mode }: SectionsModuleProps) {
   const permissions = permissionsByMode[mode];
-  const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [urlState, setUrlState] = useUrlState(SECTIONS_URL_DEFAULTS);
+  const page = parsePageParam(urlState.page);
+  const searchTerm = urlState.search;
+  const [searchInput, setSearchInput] = useState(searchTerm);
+
+  useEffect(() => {
+    setSearchInput(searchTerm);
+  }, [searchTerm]);
   const {
     data: sectionsResponse,
     isPending,
@@ -131,8 +140,10 @@ export default function SectionsModule({ mode }: SectionsModuleProps) {
     .join(" ");
 
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    if (!isPending && page > totalPages) {
+      setUrlState({ page: totalPages });
+    }
+  }, [isPending, page, setUrlState, totalPages]);
 
   const handleCreate = async (payload: CreateSectionPayload) => {
     await createSection.mutateAsync(payload);
@@ -213,8 +224,7 @@ export default function SectionsModule({ mode }: SectionsModuleProps) {
         className="flex max-w-lg gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          setPage(1);
-          setSearchTerm(searchInput.trim());
+          setUrlState({ page: null, search: searchInput.trim() });
         }}
       >
         <Input
@@ -257,7 +267,7 @@ export default function SectionsModule({ mode }: SectionsModuleProps) {
             type="button"
             variant="outline"
             disabled={page <= 1 || isPending}
-            onClick={() => setPage((currentPage) => currentPage - 1)}
+            onClick={() => setUrlState({ page: page - 1 })}
           >
             Previous
           </Button>
@@ -265,7 +275,7 @@ export default function SectionsModule({ mode }: SectionsModuleProps) {
             type="button"
             variant="outline"
             disabled={page >= totalPages || isPending}
-            onClick={() => setPage((currentPage) => currentPage + 1)}
+            onClick={() => setUrlState({ page: page + 1 })}
           >
             Next
           </Button>
