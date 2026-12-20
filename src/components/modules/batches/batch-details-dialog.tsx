@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import { useGetBatchStudents, useGetSingleBatch } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ErrorState } from "@/components/states/error-state";
+import { DetailsSkeleton } from "@/components/ui/details-skeleton";
 import {
   Dialog,
   DialogContent,
@@ -44,12 +46,14 @@ export function BatchDetailsDialog({
     isPending: isBatchPending,
     isError: isBatchError,
     error: batchError,
+    refetch: refetchBatch,
   } = useGetSingleBatch(batchId ?? "");
   const {
     data: studentsResponse,
     isPending: areStudentsPending,
     isError: areStudentsError,
     error: studentsError,
+    refetch: refetchStudents,
   } = useGetBatchStudents(batchId ?? "");
 
   const batch = batchResponse?.data;
@@ -70,11 +74,17 @@ export function BatchDetailsDialog({
           </DialogDescription>
         </DialogHeader>
         {isBatchPending ? (
-          <p className="text-sm text-slate-500">Loading batch details…</p>
+          <DetailsSkeleton label="Loading batch details" rows={6} />
         ) : isBatchError ? (
-          <p role="alert" className="text-sm text-red-700">
-            {getApiErrorMessage(batchError, "Unable to load batch details.")}
-          </p>
+          <ErrorState
+            compact
+            title="Unable to load batch details"
+            message={getApiErrorMessage(
+              batchError,
+              "Unable to load batch details.",
+            )}
+            onRetry={() => void refetchBatch()}
+          />
         ) : batch ? (
           <div className="max-h-[70vh] space-y-6 overflow-y-auto">
             <dl className="grid gap-3 text-sm sm:grid-cols-3">
@@ -170,12 +180,15 @@ export function BatchDetailsDialog({
                   </Table>
                 </div>
               ) : areStudentsError ? (
-                <p role="alert" className="py-4 text-sm text-red-700">
-                  {getApiErrorMessage(
+                <ErrorState
+                  compact
+                  title="Unable to load batch students"
+                  message={getApiErrorMessage(
                     studentsError,
                     "Unable to load batch students.",
                   )}
-                </p>
+                  onRetry={() => void refetchStudents()}
+                />
               ) : students.length === 0 ? (
                 <p className="py-4 text-sm text-slate-500">
                   No students are assigned to this batch.

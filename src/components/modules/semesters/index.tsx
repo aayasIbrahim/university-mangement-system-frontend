@@ -11,6 +11,8 @@ import {
   useUpdateSemester,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ErrorState } from "@/components/states/error-state";
+import { DetailsSkeleton } from "@/components/ui/details-skeleton";
 import type {
   CreateSemesterPayload,
   UpdateSemesterPayload,
@@ -93,6 +95,7 @@ export default function SemestersModule({ mode }: SemestersModuleProps) {
     isPending: isDetailsPending,
     isError: isDetailsError,
     error: detailsError,
+    refetch: refetchDetails,
   } = useGetSingleSemester(viewingSemesterId ?? "");
 
   const semesters = semestersResponse?.data ?? [];
@@ -288,16 +291,17 @@ export default function SemestersModule({ mode }: SemestersModuleProps) {
             </DialogDescription>
           </DialogHeader>
           {isDetailsPending ? (
-            <p className="text-sm text-slate-500">
-              Loading semester details…
-            </p>
+            <DetailsSkeleton label="Loading semester details" rows={4} />
           ) : isDetailsError ? (
-            <p role="alert" className="text-sm text-red-700">
-              {getApiErrorMessage(
+            <ErrorState
+              compact
+              title="Unable to load semester details"
+              message={getApiErrorMessage(
                 detailsError,
                 "Unable to load semester details.",
               )}
-            </p>
+              onRetry={() => void refetchDetails()}
+            />
           ) : semesterDetails ? (
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>

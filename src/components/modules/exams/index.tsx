@@ -18,6 +18,8 @@ import {
   useUpdateExam,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ErrorState } from "@/components/states/error-state";
+import { DetailsSkeleton } from "@/components/ui/details-skeleton";
 import type {
   CreateExamPayload,
   SubmitExamMarksPayload,
@@ -161,12 +163,14 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
     isPending: areDetailsPending,
     isError: areDetailsError,
     error: detailsError,
+    refetch: refetchDetails,
   } = useGetSingleExam(viewingExamId ?? "");
   const {
     data: detailsMarksResponse,
     isPending: areDetailsMarksPending,
     isError: areDetailsMarksError,
     error: detailsMarksError,
+    refetch: refetchDetailsMarks,
   } = useGetExamMarks(viewingExamId ?? "");
   const {
     data: markingMarksResponse,
@@ -487,11 +491,17 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
             </DialogDescription>
           </DialogHeader>
           {areDetailsPending ? (
-            <p className="text-sm text-slate-500">Loading exam details…</p>
+            <DetailsSkeleton label="Loading exam details" rows={6} />
           ) : areDetailsError ? (
-            <p role="alert" className="text-sm text-red-700">
-              {getApiErrorMessage(detailsError, "Unable to load exam details.")}
-            </p>
+            <ErrorState
+              compact
+              title="Unable to load exam details"
+              message={getApiErrorMessage(
+                detailsError,
+                "Unable to load exam details.",
+              )}
+              onRetry={() => void refetchDetails()}
+            />
           ) : examDetails ? (
             <div className="space-y-6">
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -527,14 +537,17 @@ export default function ExamsModule({ mode }: ExamsModuleProps) {
                   Marks
                 </h3>
                 {areDetailsMarksPending ? (
-                  <p className="text-sm text-slate-500">Loading marks…</p>
+                  <DetailsSkeleton label="Loading exam marks" rows={2} />
                 ) : areDetailsMarksError ? (
-                  <p role="alert" className="text-sm text-red-700">
-                    {getApiErrorMessage(
+                  <ErrorState
+                    compact
+                    title="Unable to load exam marks"
+                    message={getApiErrorMessage(
                       detailsMarksError,
                       "Unable to load exam marks.",
                     )}
-                  </p>
+                    onRetry={() => void refetchDetailsMarks()}
+                  />
                 ) : selectedDetailsMarks.length === 0 ? (
                   <p className="text-sm text-slate-500">
                     No marks have been submitted yet.

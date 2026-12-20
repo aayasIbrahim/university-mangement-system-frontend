@@ -12,6 +12,8 @@ import {
   useUpdateProgram,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ErrorState } from "@/components/states/error-state";
+import { DetailsSkeleton } from "@/components/ui/details-skeleton";
 import type {
   CreateProgramPayload,
   UpdateProgramPayload,
@@ -76,6 +78,7 @@ export default function ProgramsModule({ mode }: ProgramsModuleProps) {
     isPending: isDetailsPending,
     isError: isDetailsError,
     error: detailsError,
+    refetch: refetchDetails,
   } = useGetSingleProgram(viewingProgramId ?? "");
 
   const programs = programsResponse?.data ?? [];
@@ -235,14 +238,17 @@ export default function ProgramsModule({ mode }: ProgramsModuleProps) {
             </DialogDescription>
           </DialogHeader>
           {isDetailsPending ? (
-            <p className="text-sm text-slate-500">Loading program details…</p>
+            <DetailsSkeleton label="Loading program details" rows={4} />
           ) : isDetailsError ? (
-            <p role="alert" className="text-sm text-red-700">
-              {getApiErrorMessage(
+            <ErrorState
+              compact
+              title="Unable to load program details"
+              message={getApiErrorMessage(
                 detailsError,
                 "Unable to load program details.",
               )}
-            </p>
+              onRetry={() => void refetchDetails()}
+            />
           ) : programDetails ? (
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>

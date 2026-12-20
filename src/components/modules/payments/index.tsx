@@ -33,6 +33,7 @@ import {
 } from "@/validations";
 import { ErrorState } from "@/components/states/error-state";
 import { Button } from "@/components/ui/button";
+import { DetailsSkeleton } from "@/components/ui/details-skeleton";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import {
@@ -163,6 +164,7 @@ export default function PaymentsModule({ mode }: PaymentsModuleProps) {
     isPending: isInvoiceStatusPending,
     isError: isInvoiceStatusError,
     error: invoiceStatusError,
+    refetch: refetchInvoiceStatus,
   } = useGetInvoiceStatus(viewingInvoiceId);
 
   const createInvoice = useCreateInvoice();
@@ -881,14 +883,17 @@ export default function PaymentsModule({ mode }: PaymentsModuleProps) {
             </DialogDescription>
           </DialogHeader>
           {isInvoiceStatusPending ? (
-            <p className="text-sm text-slate-500">Loading invoice details…</p>
+            <DetailsSkeleton label="Loading invoice details" rows={6} />
           ) : isInvoiceStatusError ? (
-            <p role="alert" className="text-sm text-red-700">
-              {getApiErrorMessage(
+            <ErrorState
+              compact
+              title="Unable to load invoice details"
+              message={getApiErrorMessage(
                 invoiceStatusError,
                 "Unable to load invoice details.",
               )}
-            </p>
+              onRetry={() => void refetchInvoiceStatus()}
+            />
           ) : invoiceDetails ? (
             <div className="space-y-5">
               <dl className="grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">

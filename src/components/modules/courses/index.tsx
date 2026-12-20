@@ -15,6 +15,8 @@ import {
   useUpdateCourse,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ErrorState } from "@/components/states/error-state";
+import { DetailsSkeleton } from "@/components/ui/details-skeleton";
 import type {
   CreateCoursePayload,
   UpdateCoursePayload,
@@ -149,12 +151,14 @@ export default function CoursesModule({ mode }: CoursesModuleProps) {
     isPending: isDetailsPending,
     isError: isDetailsError,
     error: detailsError,
+    refetch: refetchDetails,
   } = useGetSingleCourse(viewingCourseId ?? "");
   const {
     data: prerequisitesResponse,
     isPending: arePrerequisitesPending,
     isError: arePrerequisitesError,
     error: prerequisitesError,
+    refetch: refetchPrerequisites,
   } = useGetCoursePrerequisites(
     viewingCourseId ?? "",
     permissions.canViewPrerequisites,
@@ -344,14 +348,17 @@ export default function CoursesModule({ mode }: CoursesModuleProps) {
             </DialogDescription>
           </DialogHeader>
           {isDetailsPending ? (
-            <p className="text-sm text-slate-500">Loading course details…</p>
+            <DetailsSkeleton label="Loading course details" rows={4} />
           ) : isDetailsError ? (
-            <p role="alert" className="text-sm text-red-700">
-              {getApiErrorMessage(
+            <ErrorState
+              compact
+              title="Unable to load course details"
+              message={getApiErrorMessage(
                 detailsError,
                 "Unable to load course details.",
               )}
-            </p>
+              onRetry={() => void refetchDetails()}
+            />
           ) : courseDetails ? (
             <div className="space-y-5">
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -389,16 +396,20 @@ export default function CoursesModule({ mode }: CoursesModuleProps) {
                     Prerequisites
                   </h3>
                   {arePrerequisitesPending ? (
-                    <p className="text-sm text-slate-500">
-                      Loading prerequisites…
-                    </p>
+                    <DetailsSkeleton
+                      label="Loading prerequisites"
+                      rows={2}
+                    />
                   ) : arePrerequisitesError ? (
-                    <p role="alert" className="text-sm text-red-700">
-                      {getApiErrorMessage(
+                    <ErrorState
+                      compact
+                      title="Unable to load prerequisites"
+                      message={getApiErrorMessage(
                         prerequisitesError,
                         "Unable to load course prerequisites.",
                       )}
-                    </p>
+                      onRetry={() => void refetchPrerequisites()}
+                    />
                   ) : prerequisiteCourses.length ? (
                     <ul className="space-y-2">
                       {prerequisiteCourses.map((prerequisite) => (

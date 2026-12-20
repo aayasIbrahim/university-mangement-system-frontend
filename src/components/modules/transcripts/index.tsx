@@ -15,6 +15,8 @@ import {
   usePublishTranscript,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ErrorState } from "@/components/states/error-state";
+import { DetailsSkeleton } from "@/components/ui/details-skeleton";
 import {
   GenerateTranscriptZodSchema,
   type TranscriptQuery,
@@ -198,6 +200,7 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
     isPending: areDetailsPending,
     isError: areDetailsError,
     error: detailsError,
+    refetch: refetchDetails,
   } = useGetSingleTranscript(viewingTranscriptId ?? "");
 
   const generateTranscript = useGenerateTranscript();
@@ -559,11 +562,17 @@ export default function TranscriptsModule({ mode }: TranscriptsModuleProps) {
             </DialogDescription>
           </DialogHeader>
           {areDetailsPending ? (
-            <p className="text-sm text-slate-500">Loading transcript…</p>
+            <DetailsSkeleton label="Loading transcript details" rows={6} />
           ) : areDetailsError ? (
-            <p role="alert" className="text-sm text-red-700">
-              {getApiErrorMessage(detailsError, "Unable to load transcript.")}
-            </p>
+            <ErrorState
+              compact
+              title="Unable to load transcript"
+              message={getApiErrorMessage(
+                detailsError,
+                "Unable to load transcript.",
+              )}
+              onRetry={() => void refetchDetails()}
+            />
           ) : transcriptDetails ? (
             <div className="space-y-5">
               <dl className="grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-3">

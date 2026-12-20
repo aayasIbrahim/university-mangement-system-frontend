@@ -60,12 +60,14 @@ export default function DepartmentsModule({
     isPending: isDetailsPending,
     isError: isDetailsError,
     error: detailsError,
+    refetch: refetchDetails,
   } = useGetSingleDepartment(viewingDepartmentId ?? "");
   const {
     data: programsResponse,
     isPending: areProgramsPending,
     isError: areProgramsError,
     error: programsError,
+    refetch: refetchPrograms,
   } = useGetDepartmentPrograms(viewingDepartmentId ?? "");
 
   const departments = departmentsResponse?.data ?? [];
@@ -233,6 +235,7 @@ export default function DepartmentsModule({
               )
             : undefined
         }
+        onRetry={() => void refetchDetails()}
         areProgramsPending={areProgramsPending}
         programsErrorMessage={
           areProgramsError
@@ -242,6 +245,7 @@ export default function DepartmentsModule({
               )
             : undefined
         }
+        onRetryPrograms={() => void refetchPrograms()}
         onOpenChange={(open) => {
           if (!open) setViewingDepartmentId(null);
         }}

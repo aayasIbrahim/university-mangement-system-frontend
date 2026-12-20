@@ -1,3 +1,5 @@
+import { ErrorState } from "@/components/states/error-state";
+import { DetailsSkeleton } from "@/components/ui/details-skeleton";
 import type { Department, DepartmentProgram } from "@/types";
 import {
   Dialog,
@@ -13,8 +15,10 @@ interface DepartmentDetailsDialogProps {
   programs: DepartmentProgram[];
   isPending: boolean;
   errorMessage?: string;
+  onRetry?: () => void;
   areProgramsPending: boolean;
   programsErrorMessage?: string;
+  onRetryPrograms?: () => void;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -24,8 +28,10 @@ export function DepartmentDetailsDialog({
   programs,
   isPending,
   errorMessage,
+  onRetry,
   areProgramsPending,
   programsErrorMessage,
+  onRetryPrograms,
   onOpenChange,
 }: DepartmentDetailsDialogProps) {
   return (
@@ -38,13 +44,14 @@ export function DepartmentDetailsDialog({
           </DialogDescription>
         </DialogHeader>
         {isPending ? (
-          <p className="py-6 text-sm text-slate-500">
-            Loading department details…
-          </p>
+          <DetailsSkeleton label="Loading department details" rows={4} />
         ) : errorMessage ? (
-          <p role="alert" className="py-4 text-sm text-red-700">
-            {errorMessage}
-          </p>
+          <ErrorState
+            compact
+            title="Unable to load department details"
+            message={errorMessage}
+            onRetry={onRetry}
+          />
         ) : department ? (
           <div className="space-y-5">
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -64,13 +71,18 @@ export function DepartmentDetailsDialog({
                 Programs
               </h3>
               {areProgramsPending ? (
-                <p className="mt-2 text-sm text-slate-500">
-                  Loading programs…
-                </p>
+                <div className="mt-2">
+                  <DetailsSkeleton label="Loading programs" rows={2} />
+                </div>
               ) : programsErrorMessage ? (
-                <p role="alert" className="mt-2 text-sm text-red-700">
-                  {programsErrorMessage}
-                </p>
+                <div className="mt-2">
+                  <ErrorState
+                    compact
+                    title="Unable to load programs"
+                    message={programsErrorMessage}
+                    onRetry={onRetryPrograms}
+                  />
+                </div>
               ) : programs.length ? (
                 <ul className="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200">
                   {programs.map((program) => (
