@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays, Clock, MapPin } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/site/container";
 import { SectionHeading } from "@/components/site/section-heading";
 
@@ -34,16 +35,16 @@ export function NewsEvents() {
             title="What's happening at Crestmont."
             description="Research breakthroughs, campus traditions, and the conversations shaping our community."
           />
-          <a
-            href="mailto:events@crestmont.edu"
+          <Link
+            href="/news"
             className="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
           >
-            Ask about events
+            View all news & events
             <ArrowRight
               className="size-4 transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </a>
+          </Link>
         </div>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
