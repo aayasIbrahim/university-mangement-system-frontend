@@ -137,6 +137,5 @@ The success page does not mark an invoice as paid; the backend Stripe webhook re
 - Google sign-in is optional. Its OAuth client ID is public configuration; validate authorized origins in the Google Cloud project.
 
 
-URL state sync — সব searchable/filterable/paginated list-এ page, search ও filters URL query params-এ রাখা, যাতে refresh/bookmark করলেও state থাকে।
 
 
